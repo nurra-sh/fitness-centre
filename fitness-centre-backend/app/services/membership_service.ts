@@ -81,6 +81,7 @@ async function calculatePeriod(
 
   const last = await Membership.query({ client: trx })
     .where('user_id', userId)
+    .whereNull('cancelled_at')
     .where('end_date', '>=', today)
     .orderBy('end_date', 'desc')
     .first()

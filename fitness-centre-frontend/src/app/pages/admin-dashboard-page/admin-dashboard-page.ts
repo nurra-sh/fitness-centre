@@ -15,7 +15,7 @@ import { AdminMembersApi } from '../../modules/admin/services/admin-members-api'
 import { DashboardStats, MemberRow, MemberStatusFilter } from '../../modules/admin/types/admin.types';
 import { formatCardNumber, formatDate, pluralDays } from '../../modules/memberships/utils/memberships.utils';
 import { Pagination } from '../../shared/ui/pagination/pagination';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router'
 
 const PER_PAGE = 10;
 
@@ -41,7 +41,7 @@ function isCardNumber(search: string): boolean {
 @Component({
   selector: 'app-admin-dashboard-page',
   imports: [
-    DatePipe, RouterLink,ReactiveFormsModule, ButtonModule, IconFieldModule, InputIconModule,
+    DatePipe, RouterLink, ReactiveFormsModule, ButtonModule, IconFieldModule, InputIconModule,
     InputTextModule, MessageModule, SelectModule, TagModule, Pagination,
   ],
   templateUrl: './admin-dashboard-page.html',
@@ -49,6 +49,7 @@ function isCardNumber(search: string): boolean {
 })
 export class AdminDashboardPage {
   private readonly api = inject(AdminMembersApi);
+  private readonly router = inject(Router);
 
   readonly searchControl = new FormControl('', { nonNullable: true });
   readonly statusControl = new FormControl<MemberStatusFilter | null>(null);
@@ -58,6 +59,7 @@ export class AdminDashboardPage {
     { label: 'Заканчиваются за 7 дней', value: 'expiring' },
     { label: 'Закончились', value: 'expired' },
     { label: 'Без абонемента', value: 'none' },
+    { label: 'Заблокированные', value: 'blocked' },
   ];
 
   readonly stats = signal<DashboardStats | null>(null);
@@ -92,6 +94,9 @@ export class AdminDashboardPage {
     }
 
     const name = member.fullName || 'без имени';
+    if (!member.isActive) {
+      return { severity: 'error', text: `Пользователь заблокирован, вход запрещён: ${name}` };
+    }
     const { status, endDate, startDate, daysLeft, expiringSoon } = member.membership;
     const left = `${daysLeft} ${pluralDays(daysLeft)}`;
 
@@ -179,7 +184,16 @@ export class AdminDashboardPage {
     this.api.getStats().subscribe({ next: (stats) => this.stats.set(stats) });
   }
 
+    /** Клик по строке открывает карточку мембера */
+    /** Клик по строке открывает карточку пользователя */
+  openMember(member: MemberRow) {
+    this.router.navigate(['/admin/members', member.id]);
+  }
+
   statusLabel(member: MemberRow): string {
+    if (!member.isActive) {
+      return 'Заблокирован';
+    }
     switch (member.membership.status) {
       case 'active':
         return member.membership.expiringSoon ? 'Заканчивается' : 'Действует';
@@ -193,6 +207,9 @@ export class AdminDashboardPage {
   }
 
   statusSeverity(member: MemberRow): TagSeverity {
+    if (!member.isActive) {
+      return 'danger';
+    }
     switch (member.membership.status) {
       case 'active':
         return member.membership.expiringSoon ? 'warn' : 'success';

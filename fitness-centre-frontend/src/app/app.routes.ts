@@ -31,7 +31,7 @@ export const routes: Routes = [
                 component: MyMembershipPage,
                 canActivate: [authGuard]
             },
-                        {
+            {
                 path: 'change-password',
                 component: ChangePasswordPage,
                 canActivate: [changePasswordGuard]
@@ -62,11 +62,22 @@ export const routes: Routes = [
                         loadComponent: () =>
                             import('./pages/admin-dashboard-page/admin-dashboard-page').then((m) => m.AdminDashboardPage)
                     },
-                       {
+                    {
                         path: 'members/new',
                         loadComponent: () =>
                             import('./pages/admin-member-form-page/admin-member-form-page').then((m) => m.AdminMemberFormPage)
+                    },
+                    {
+                        path: 'members/:id',
+                        loadComponent: () =>
+                            import('./pages/admin-member-page/admin-member-page').then((m) => m.AdminMemberPage)
+                    },
+                    {
+                        path: 'members/:id/edit',
+                        loadComponent: () =>
+                            import('./pages/admin-member-form-page/admin-member-form-page').then((m) => m.AdminMemberFormPage)
                     }
+
                 ]
             }
         ]

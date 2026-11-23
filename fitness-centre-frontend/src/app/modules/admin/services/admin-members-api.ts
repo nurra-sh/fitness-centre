@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment';
-import { CreateMemberBody, CreateMemberResponse, DashboardStats, MembersFilters, MembersResponse } from '../types/admin.types';
+import { CreateMemberBody, CreateMemberResponse, DashboardStats, IssueMembershipBody, MemberDetails, MembersFilters, MembersResponse, MessageResponse, UpdateMemberBody } from '../types/admin.types';
 
 @Injectable({
   providedIn: 'root',
@@ -26,5 +26,28 @@ export class AdminMembersApi {
   }
     createMember(body: CreateMemberBody) {
     return this.http.post<CreateMemberResponse>(`${environment.apiUrl}/admin/members`, body)
+  }
+    getMember(id: number) {
+    return this.http.get<MemberDetails>(`${environment.apiUrl}/admin/members/${id}`)
+  }
+
+  updateMember(id: number, body: UpdateMemberBody) {
+    return this.http.put<MessageResponse>(`${environment.apiUrl}/admin/members/${id}`, body)
+  }
+
+  issueMembership(id: number, body: IssueMembershipBody) {
+    return this.http.post<MessageResponse>(`${environment.apiUrl}/admin/members/${id}/memberships`, body)
+  }
+
+  cancelMembership(id: number, membershipId: number) {
+    return this.http.post<MessageResponse>(`${environment.apiUrl}/admin/members/${id}/memberships/${membershipId}/cancel`, {})
+  }
+
+  resetPassword(id: number) {
+    return this.http.post<{ temporaryPassword: string }>(`${environment.apiUrl}/admin/members/${id}/reset-password`, {})
+  }
+
+  setBlocked(id: number, blocked: boolean) {
+    return this.http.post<MessageResponse>(`${environment.apiUrl}/admin/members/${id}/${blocked ? 'block' : 'unblock'}`, {})
   }
 }

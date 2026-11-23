@@ -48,6 +48,19 @@ router
     router.get('dashboard-stats', [AdminDashboardsController, 'stats'])
     router.get('members', [AdminMembersController, 'index'])
     router.post('members', [AdminMembersController, 'store'])
+        // карточка мембера и действия; id только числом
+    router
+      .group(() => {
+        router.get('', [AdminMembersController, 'show'])
+        router.put('', [AdminMembersController, 'update'])
+        router.post('memberships', [AdminMembersController, 'issueMembership'])
+        router.post('memberships/:membershipId/cancel', [AdminMembersController, 'cancelMembership'])
+        router.post('reset-password', [AdminMembersController, 'resetPassword'])
+        router.post('block', [AdminMembersController, 'block'])
+        router.post('unblock', [AdminMembersController, 'unblock'])
+      })
+      .prefix('members/:id')
+      .where('id', router.matchers.number())
   })
 
   .prefix('/api/v1/admin')

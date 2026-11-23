@@ -7,12 +7,13 @@ import { RolesEnum } from '#enums/role_enums'
 import { daysBetween, grantConfirmedPayment, todayIso } from '#services/membership_service'
 import { randomInt } from 'node:crypto'
 import MembershipPlan from '#models/membership_plan'
-import { PaymentMethod } from '#enums/payment_enums'
+import { PaymentMethod, PaymentStatus } from '#enums/payment_enums'
+import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
+import Payment from '#models/payment'
 
 /** «Заканчивается скоро»: осталось 7 дней или меньше (последний день считается) */
 export const EXPIRING_DAYS = 7
-
-export type MemberStatusFilter = 'active' | 'expiring' | 'expired' | 'none'
+export type MemberStatusFilter = 'active' | 'expiring' | 'expired' | 'none' | 'blocked'
 export type MemberMembershipStatus = 'active' | 'upcoming' | 'expired' | 'none'
 
 /** ИИН в списке показываем только маской: ********1234 */
@@ -39,15 +40,16 @@ function expiringLimit(today: string): string {
 }
 
 // Подзапросы по абонементам пользователя. userRef: 'users.id' (список) или 'u.id' (статистика).
+// Отменённые админом абонементы (cancelled_at заполнен) нигде не считаются.
+const notCancelled = 'm.cancelled_at IS NULL'
 const hasActive = (userRef: string) =>
-  `EXISTS (SELECT 1 FROM memberships m WHERE m.user_id = ${userRef} AND m.start_date <= ? AND m.end_date >= ?)`
+  `EXISTS (SELECT 1 FROM memberships m WHERE m.user_id = ${userRef} AND ${notCancelled} AND m.start_date <= ? AND m.end_date >= ?)`
 const hasAny = (userRef: string) =>
-  `EXISTS (SELECT 1 FROM memberships m WHERE m.user_id = ${userRef})`
+  `EXISTS (SELECT 1 FROM memberships m WHERE m.user_id = ${userRef} AND ${notCancelled})`
 const hasCurrentOrFuture = (userRef: string) =>
-  `EXISTS (SELECT 1 FROM memberships m WHERE m.user_id = ${userRef} AND m.end_date >= ?)`
+  `EXISTS (SELECT 1 FROM memberships m WHERE m.user_id = ${userRef} AND ${notCancelled} AND m.end_date >= ?)`
 const lastEnd = (userRef: string) =>
-  `(SELECT MAX(m.end_date) FROM memberships m WHERE m.user_id = ${userRef})`
-
+  `(SELECT MAX(m.end_date) FROM memberships m WHERE m.user_id = ${userRef} AND ${notCancelled})`
 function applyStatusFilter(
   query: ModelQueryBuilderContract<typeof User>,
   status: MemberStatusFilter,
@@ -68,6 +70,9 @@ function applyStatusFilter(
       break
     case 'none':
       query.whereRaw(`NOT ${hasAny('users.id')}`)
+      break
+    case 'blocked':
+      query.where('is_active', false)
       break
   }
 }
@@ -96,7 +101,7 @@ function applySearch(query: ModelQueryBuilderContract<typeof User>, search: stri
 }
 
 /** Итог по абонементам одного мембера: действует ли карта, до какого числа и сколько дней осталось */
-function summarize(memberships: Membership[], today: string) {
+export function summarize(memberships: Membership[], today: string) {
   if (memberships.length === 0) {
     return {
       status: 'none' as MemberMembershipStatus,
@@ -178,8 +183,11 @@ export async function listMembers(params: {
   // абонементы всех мемберов страницы одним запросом (без запроса на каждого мембера)
   const ids = users.map((user) => user.id)
   const memberships = ids.length
-    ? await Membership.query().whereIn('user_id', ids).preload('plan').orderBy('end_date', 'desc')
-    : []
+    ? await Membership.query()
+      .whereIn('user_id', ids)
+      .whereNull('cancelled_at')
+      .preload('plan')
+      .orderBy('end_date', 'desc') : []
 
   const byUser = new Map<number, Membership[]>()
   for (const membership of memberships) {
@@ -195,6 +203,7 @@ export async function listMembers(params: {
       phone: user.phone,
       iin: maskIin(user.iin),
       cardNumber: user.cardNumber,
+      isActive: user.isActive,
       createdAt: user.createdAt.toISO(),
       membership: summarize(byUser.get(user.id) ?? [], today),
     })),
@@ -238,7 +247,7 @@ export function generateTemporaryPassword(): string {
   // перемешиваем, чтобы символ каждой группы не стоял всегда на одном месте
   for (let i = chars.length - 1; i > 0; i--) {
     const j = randomInt(i + 1)
-    ;[chars[i], chars[j]] = [chars[j], chars[i]]
+      ;[chars[i], chars[j]] = [chars[j], chars[i]]
   }
 
   return chars.join('')
@@ -256,11 +265,11 @@ export type NewMemberData = {
 export type CreateMemberResult =
   | { ok: false; reason: 'plan_not_found' }
   | {
-      ok: true
-      member: User
-      temporaryPassword: string
-      membership: { planName: string; startDate: string; endDate: string } | null
-    }
+    ok: true
+    member: User
+    temporaryPassword: string
+    membership: { planName: string; startDate: string; endDate: string } | null
+  }
 
 /**
  * Админ создаёт мембера. Аккаунт, платёж и абонемент создаются в одной транзакции:
@@ -317,4 +326,217 @@ export async function createMember(
 
     return { ok: true, member, temporaryPassword, membership } as const
   })
+}
+/** Мемберы это пользователи с ролью USER: админов через карточку не показываем и не меняем */
+export async function findMember(id: number, client?: TransactionClientContract) {
+  return User.query({ client })
+    .where('id', id)
+    .whereHas('role', (role) => role.where('name', RolesEnum.USER))
+    .first()
+}
+
+export type MembershipRowStatus = 'active' | 'upcoming' | 'expired' | 'cancelled'
+
+/** Карточка мембера: полные данные (ИИН целиком), все абонементы и платежи */
+export async function getMemberDetails(id: number) {
+  const member = await findMember(id)
+  if (!member) return null
+
+  const today = todayIso()
+  const memberships = await Membership.query()
+    .where('user_id', id)
+    .preload('plan')
+    .preload('payment')
+    .orderBy('end_date', 'desc')
+  const payments = await Payment.query()
+    .where('user_id', id)
+    .preload('plan')
+    .orderBy('created_at', 'desc')
+    .orderBy('id', 'desc')
+
+  // имена админов, которые создали мембера или оформили платежи (одним запросом)
+  const adminIds = [
+    ...new Set(
+      [member.createdByAdminId, ...payments.map((p) => p.createdByAdminId)].filter(
+        (v): v is number => Boolean(v)
+      )
+    ),
+  ]
+  const admins = adminIds.length ? await User.query().whereIn('id', adminIds) : []
+  const adminName = (adminId: number | null) =>
+    adminId ? (admins.find((a) => a.id === adminId)?.fullName ?? 'Администратор') : null
+
+  const active = memberships.filter((m) => !m.cancelledAt)
+
+  return {
+    member: {
+      id: member.id,
+      fullName: member.fullName,
+      email: member.email,
+      phone: member.phone,
+      iin: member.iin, // полностью: только админу и только в карточке
+      cardNumber: member.cardNumber ?? null,
+      isActive: member.isActive,
+      mustChangePassword: member.mustChangePassword,
+      createdAt: member.createdAt.toISO(),
+      createdBy: adminName(member.createdByAdminId),
+    },
+    membership: summarize(active, today),
+    memberships: memberships.map((m) => {
+      const start = m.startDate.toISODate()!
+      const end = m.endDate.toISODate()!
+      let status: MembershipRowStatus
+      if (m.cancelledAt) status = 'cancelled'
+      else if (today > end) status = 'expired'
+      else if (today < start) status = 'upcoming'
+      else status = 'active'
+
+      return {
+        id: m.id,
+        planName: m.plan.name,
+        startDate: start,
+        endDate: end,
+        status,
+        daysLeft: status === 'active' ? daysBetween(today, end) + 1 : 0,
+        method: m.payment.method,
+        cancelledAt: m.cancelledAt?.toISO() ?? null,
+      }
+    }),
+    payments: payments.map((p) => ({
+      id: p.id,
+      planName: p.plan.name,
+      amount: p.amount,
+      method: p.method,
+      status: p.status,
+      createdAt: p.createdAt.toISO(),
+      createdBy: adminName(p.createdByAdminId),
+    })),
+  }
+}
+
+export type UpdateMemberData = {
+  fullName: string
+  email: string
+  phone: string
+  iin?: string | null
+}
+
+export async function updateMember(id: number, data: UpdateMemberData) {
+  const member = await findMember(id)
+  if (!member) return null
+
+  const { iin, ...rest } = data
+  member.merge(rest)
+  // поле не передано: ИИН не трогаем; пустое значение: убираем
+  if (iin !== undefined) {
+    member.iin = iin || null
+  }
+  await member.save()
+  return member
+}
+
+export type IssueResult = 'issued' | 'not_found' | 'blocked' | 'plan_not_found' | 'duplicate'
+
+/** Выдать или продлить абонемент существующему мемберу (оплата на ресепшене) */
+export async function issueMembership(
+  memberId: number,
+  data: { planId: number; paymentMethod: 'kaspi' | 'cash' },
+  adminId: number
+): Promise<IssueResult> {
+  const plan = await MembershipPlan.query()
+    .where('id', data.planId)
+    .where('is_active', true)
+    .first()
+  if (!plan) return 'plan_not_found'
+
+  return db.transaction(async (trx) => {
+    const member = await findMember(memberId, trx)
+    if (!member) return 'not_found'
+    if (!member.isActive) return 'blocked'
+
+    // блокируем строку пользователя: двойной клик не оформит два абонемента подряд
+    await User.query({ client: trx }).where('id', member.id).forUpdate().first()
+    const recent = await Payment.query({ client: trx })
+      .where('user_id', member.id)
+      .where('plan_id', plan.id)
+      .where('status', PaymentStatus.CONFIRMED)
+      .where('created_at', '>', DateTime.now().minus({ seconds: 10 }).toSQL()!)
+      .first()
+    if (recent) return 'duplicate'
+
+    await grantConfirmedPayment(trx, {
+      userId: member.id,
+      plan,
+      method: data.paymentMethod === 'cash' ? PaymentMethod.CASH : PaymentMethod.KASPI,
+      adminId,
+    })
+    return 'issued'
+  })
+}
+
+export type CancelResult = 'cancelled' | 'not_found' | 'already_finished'
+
+/**
+ * Отмена абонемента: он перестаёт действовать, но остаётся в истории, платёж получает статус cancelled.
+ * Абонементы в очереди после него сохраняют свои даты.
+ */
+export async function cancelMembership(
+  memberId: number,
+  membershipId: number
+): Promise<CancelResult> {
+  return db.transaction(async (trx) => {
+    const membership = await Membership.query({ client: trx })
+      .where('id', membershipId)
+      .where('user_id', memberId)
+      .forUpdate()
+      .first()
+    if (!membership || !(await findMember(memberId, trx))) return 'not_found'
+
+    // отменить можно только действующий или ещё не начавшийся
+    if (membership.cancelledAt || membership.endDate.toISODate()! < todayIso()) {
+      return 'already_finished'
+    }
+
+    membership.useTransaction(trx)
+    membership.cancelledAt = DateTime.now()
+    await membership.save()
+
+    await Payment.query({ client: trx })
+      .where('id', membership.paymentId)
+      .update({ status: PaymentStatus.CANCELLED })
+
+    return 'cancelled'
+  })
+}
+
+/** Новый временный пароль: старые сессии мембера закрываются, при входе нужно сменить пароль */
+export async function resetMemberPassword(id: number) {
+  const member = await findMember(id)
+  if (!member) return null
+
+  const temporaryPassword = generateTemporaryPassword()
+  member.merge({ password: temporaryPassword, mustChangePassword: true })
+  await member.save()
+  await revokeTokens(member)
+
+  return temporaryPassword
+}
+
+/** Блокировка и разблокировка. При блокировке мембер сразу выходит со всех устройств */
+export async function setMemberActive(id: number, isActive: boolean) {
+  const member = await findMember(id)
+  if (!member) return null
+
+  member.isActive = isActive
+  await member.save()
+  if (!isActive) await revokeTokens(member)
+
+  return member
+}
+
+async function revokeTokens(member: User) {
+  const tokens = await User.accessTokens.all(member)
+  for (const token of tokens) {
+    await User.accessTokens.delete(member, token.identifier)
+  }
 }

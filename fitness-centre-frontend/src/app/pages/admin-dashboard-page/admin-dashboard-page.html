@@ -88,11 +88,11 @@
                 }
                 } @else if (members().length === 0) {
                 <tr>
-                    <td colspan="9" class="empty-row">Пользователи не найдены не найдены</td>
+                    <td colspan="9" class="empty-row">Пользователи не найдены</td>
                 </tr>
                 } @else {
                 @for (member of members(); track member.id) {
-                <tr>
+                <tr class="member-row" tabindex="0" (click)="openMember(member)" (keydown.enter)="openMember(member)">
                     <td class="mono">{{ member.cardNumber ? formatCardNumber(member.cardNumber) : '—' }}</td>
                     <td>{{ member.fullName || '—' }}</td>
                     <td>

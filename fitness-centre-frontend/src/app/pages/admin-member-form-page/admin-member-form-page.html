@@ -1,9 +1,14 @@
 <div class="admin-form">
+    @if (isEdit) {
+    <a class="back-link" [routerLink]="['/admin/members', memberId]"><i class="pi pi-arrow-left"></i> К карточке пользователя</a>
+    <h1 class="admin-title">Редактирование пользователя</h1>
+    } @else {
     <a class="back-link" routerLink="/admin/dashboard"><i class="pi pi-arrow-left"></i> К списку пользователей</a>
-
     <h1 class="admin-title">Новый пользователь</h1>
+    }
 
     @if (result(); as created) {
+    <!-- Блок после создания: данные, карта и временный пароль -->
     <div class="info-card result-card">
         <h2 class="section-title">Пользователь создан</h2>
 
@@ -50,7 +55,11 @@
             </a>
         </div>
     </div>
+    } @else if (loadingMember()) {
+    <!-- Редактирование: пока грузятся данные пользователя -->
+    <p class="loading">Загружаем данные...</p>
     } @else {
+    <!-- Сама форма: и для создания, и для редактирования -->
     <form class="info-card" [formGroup]="form" (ngSubmit)="save()">
         <h2 class="section-title">Данные пользователя</h2>
 
@@ -94,7 +103,7 @@
                 @for (member of samePhone(); track member.id; let last = $last) {
                 {{ member.fullName || member.email }}{{ last ? '' : ', ' }}
                 }
-                . Создать всё равно можно.
+                . Сохранить всё равно можно.
             </p-message>
             }
         </div>
@@ -110,6 +119,8 @@
             }
         </div>
 
+        <!-- Тариф выбирается только при создании. При редактировании абонемент выдаётся в карточке -->
+        @if (!isEdit) {
         <h2 class="section-title">Абонемент</h2>
 
         <div class="field">
@@ -128,13 +139,14 @@
             }
         </div>
         }
+        }
 
         <div class="actions">
             <button pButton type="submit" [loading]="saving()">
                 <i class="pi pi-check" pButtonIcon></i>
-                <span pButtonLabel>Добавить пользователя</span>
+                <span pButtonLabel>{{ isEdit ? 'Сохранить' : 'Добавить пользователя' }}</span>
             </button>
-            <a routerLink="/admin/dashboard">
+            <a [routerLink]="isEdit ? ['/admin/members', memberId] : ['/admin/dashboard']">
                 <button pButton type="button" severity="secondary" outlined="true">Отмена</button>
             </a>
         </div>

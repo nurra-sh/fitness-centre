@@ -174,3 +174,12 @@
     text-align: center;
     color: #9ca3af;
 }
+.member-row {
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        background: #e7f6ef !important;
+        outline: none;
+    }
+}

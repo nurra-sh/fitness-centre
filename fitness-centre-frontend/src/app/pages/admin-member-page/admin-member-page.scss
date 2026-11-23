@@ -1,0 +1,159 @@
+:host {
+    display: block;
+    padding: 2rem;
+}
+
+.admin-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #5f6b76;
+    text-decoration: none;
+}
+
+.state,
+.muted {
+    color: #5f6b76;
+}
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.admin-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.header-tags,
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.25rem;
+}
+
+.card {
+    padding: 1.5rem;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    background: #f7f7f7;
+}
+
+.section-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.card-number {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+}
+
+.data-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.5rem 1.5rem;
+
+    dt {
+        color: #5f6b76;
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 600;
+    }
+}
+
+.issue-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.issue-plan {
+    min-width: 260px;
+}
+
+.hint {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.password-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px dashed #9ca3af;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.password-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.block-message {
+    display: block;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+
+    th {
+        padding: 0.75rem;
+        text-align: left;
+        font-weight: 700;
+        background: #e7f6ef;
+    }
+
+    td {
+        padding: 0.75rem;
+        border-top: 1px solid #eee;
+    }
+
+    tr.cancelled td {
+        color: #9ca3af;
+        text-decoration: line-through;
+    }
+}
+
+.days {
+    margin-left: 0.5rem;
+}
+
+.mono {
+    font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+}

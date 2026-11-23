@@ -26,6 +26,10 @@ export default class Membership extends BaseModel {
   @column.date()
   declare endDate: DateTime
 
+    /** Когда админ отменил абонемент (null = не отменён) */
+  @column.dateTime()
+  declare cancelledAt: DateTime | null
+
   @belongsTo(() => User)
   declare user: BelongsTo<typeof User>
 

@@ -26,6 +26,7 @@ export default class MembershipsController {
 
     const memberships = await Membership.query()
       .where('user_id', user.id)
+      .whereNull('cancelled_at')
       .preload('plan')
       .orderBy('start_date', 'desc')
 
@@ -43,11 +44,11 @@ export default class MembershipsController {
       .pop()
     const totalDaysLeft = lastEnd
       ? Math.round(
-          DateTime.fromISO(lastEnd, { zone: 'utc' }).diff(
-            DateTime.fromISO(today, { zone: 'utc' }),
-            'days'
-          ).days
-        ) + 1
+        DateTime.fromISO(lastEnd, { zone: 'utc' }).diff(
+          DateTime.fromISO(today, { zone: 'utc' }),
+          'days'
+        ).days
+      ) + 1
       : 0
 
     // есть ли недавний платёж, который ещё ждёт оплаты (понадобится фронтенду после возврата со Stripe)
@@ -110,7 +111,7 @@ export default class MembershipsController {
       return response.created({ paymentId: result.paymentId, status: PaymentStatus.CONFIRMED })
     }
 
-        // PaymentMethod.DEBIT_CARD: оплата картой через Stripe Checkout.
+    // PaymentMethod.DEBIT_CARD: оплата картой через Stripe Checkout.
     // Абонемент здесь не выдаётся: его выдаст вебхук (WebhooksController) после реальной оплаты.
     const currency = getStripeCurrency()
     const stripeAmount = toStripeAmount(plan.price)

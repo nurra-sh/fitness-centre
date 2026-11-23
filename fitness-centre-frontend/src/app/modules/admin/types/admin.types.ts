@@ -1,6 +1,6 @@
 import { PaginationMeta } from '../../../core/types/global.types';
 
-export type MemberStatusFilter = 'active' | 'expiring' | 'expired' | 'none'
+export type MemberStatusFilter = 'active' | 'expiring' | 'expired' | 'none' | 'blocked'
 export type MemberMembershipStatus = 'active' | 'upcoming' | 'expired' | 'none'
 
 export interface MemberMembership {
@@ -19,6 +19,7 @@ export interface MemberRow {
     phone: string | null
     iin: string | null // только маска, например ********0123
     cardNumber: string | null
+    isActive: boolean // false = заблокирован
     createdAt: string
     membership: MemberMembership
 }
@@ -61,4 +62,56 @@ export interface CreateMemberResponse {
     }
     membership: { planName: string; startDate: string; endDate: string } | null
     temporaryPassword: string
+}
+export type MembershipRowStatus = 'active' | 'upcoming' | 'expired' | 'cancelled'
+
+export interface MemberDetails {
+    member: {
+        id: number
+        fullName: string | null
+        email: string
+        phone: string | null
+        iin: string | null // полностью: только в карточке
+        cardNumber: string | null
+        isActive: boolean
+        mustChangePassword: boolean
+        createdAt: string
+        createdBy: string | null // имя админа или null, если зарегистрировался сам
+    }
+    membership: MemberMembership // сводка: действует ли и до какого числа
+    memberships: {
+        id: number
+        planName: string
+        startDate: string
+        endDate: string
+        status: MembershipRowStatus
+        daysLeft: number
+        method: string
+        cancelledAt: string | null
+    }[]
+    payments: {
+        id: number
+        planName: string
+        amount: number
+        method: string
+        status: string
+        createdAt: string
+        createdBy: string | null
+    }[]
+}
+
+export interface UpdateMemberBody {
+    fullName: string
+    email: string
+    phone: string
+    iin: string | null // null = убрать ИИН
+}
+
+export interface IssueMembershipBody {
+    planId: number
+    paymentMethod: OfflinePaymentMethod
+}
+
+export interface MessageResponse {
+    message: string
 }

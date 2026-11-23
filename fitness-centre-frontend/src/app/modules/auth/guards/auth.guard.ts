@@ -21,7 +21,7 @@ const authGuard: CanActivateFn = () => {
     // Пытаемся получить пользователя, если есть хотя бы токен
     if(authService.token() && !authService.currentUser()) {
         return authApi.me().pipe(
-            map(() => true),
+            map(() => allow()),
             catchError(() => of(router.createUrlTree(['/login'])))
         )
     }

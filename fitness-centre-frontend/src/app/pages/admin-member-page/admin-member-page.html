@@ -1,0 +1,199 @@
+<div class="admin-wrapper">
+    <a class="back-link" routerLink="/admin/dashboard"><i class="pi pi-arrow-left"></i> К списку пользователей</a>
+
+    @if (loading()) {
+    <p class="state">Загружаем карточку...</p>
+    } @else if (notFound()) {
+    <p class="state">Пользователь не найден.</p>
+    } @else if (details(); as d) {
+
+    <div class="header">
+        <div>
+            <h1 class="admin-title">{{ d.member.fullName || d.member.email }}</h1>
+            <div class="header-tags">
+                @if (!d.member.isActive) {
+                <p-tag value="Заблокирован" severity="danger" />
+                } @else if (d.membership.status === 'active') {
+                <p-tag [value]="d.membership.expiringSoon ? 'Заканчивается' : 'Действует'"
+                    [severity]="d.membership.expiringSoon ? 'warn' : 'success'" />
+                } @else if (d.membership.status === 'upcoming') {
+                <p-tag value="Ещё не начался" severity="info" />
+                } @else if (d.membership.status === 'expired') {
+                <p-tag value="Закончился" severity="danger" />
+                } @else {
+                <p-tag value="Нет абонемента" severity="secondary" />
+                }
+                @if (d.member.mustChangePassword) {
+                <p-tag value="Ждёт смены пароля" severity="warn" />
+                }
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <a [routerLink]="['/admin/members', d.member.id, 'edit']">
+                <button pButton type="button" severity="secondary" outlined="true">
+                    <i class="pi pi-pencil" pButtonIcon></i>
+                    <span pButtonLabel>Редактировать</span>
+                </button>
+            </a>
+            <button pButton type="button" class="reset-btn" severity="secondary" outlined="true" [disabled]="busy()"
+                (click)="resetPassword()">
+                <i class="pi pi-key" pButtonIcon></i>
+                <span pButtonLabel>Сбросить пароль</span>
+            </button>
+            <button pButton type="button" class="block-btn" [severity]="d.member.isActive ? 'danger' : 'success'"
+                outlined="true" [disabled]="busy()" (click)="toggleBlocked()">
+                <i class="pi" [class.pi-lock]="d.member.isActive" [class.pi-lock-open]="!d.member.isActive" pButtonIcon></i>
+                <span pButtonLabel>{{ d.member.isActive ? 'Заблокировать' : 'Разблокировать' }}</span>
+            </button>
+        </div>
+    </div>
+
+    @if (temporaryPassword(); as password) {
+    <div class="password-box">
+        <span class="muted">Новый временный пароль</span>
+        <span class="password-value mono">{{ password }}</span>
+        <button pButton type="button" severity="secondary" outlined="true" (click)="copyPassword()">
+            <i class="pi pi-copy" pButtonIcon></i>
+            <span pButtonLabel>{{ copied() ? 'Скопировано' : 'Скопировать' }}</span>
+        </button>
+    </div>
+    <p-message severity="warn" class="block-message">
+        Передайте пароль пользователю сейчас: после ухода со страницы его нельзя будет посмотреть.
+    </p-message>
+    }
+
+    <div class="grid">
+        <section class="card">
+            <h2 class="section-title">Карта и абонемент</h2>
+            <p class="card-number mono">{{ d.member.cardNumber ? formatCardNumber(d.member.cardNumber) : 'Карты пока нет' }}</p>
+            @if (d.membership.status === 'active') {
+            <p>
+                {{ d.membership.planName }}, до {{ formatDate(d.membership.endDate!) }}
+                <strong>(осталось {{ d.membership.daysLeft }} {{ pluralDays(d.membership.daysLeft) }})</strong>
+            </p>
+            } @else if (d.membership.status === 'upcoming') {
+            <p>{{ d.membership.planName }}, начнётся {{ formatDate(d.membership.startDate!) }}</p>
+            } @else if (d.membership.status === 'expired') {
+            <p>Последний абонемент закончился {{ formatDate(d.membership.endDate!) }}</p>
+            } @else {
+            <p class="muted">Абонементов не было</p>
+            }
+        </section>
+
+        <section class="card">
+            <h2 class="section-title">Данные</h2>
+            <dl class="data-list">
+                <dt>Почта (логин)</dt>
+                <dd>{{ d.member.email }}</dd>
+                <dt>Телефон</dt>
+                <dd>{{ d.member.phone || '—' }}</dd>
+                <dt>ИИН</dt>
+                <dd class="mono">{{ d.member.iin || '—' }}</dd>
+                <dt>Регистрация</dt>
+                <dd>{{ d.member.createdAt | date: 'dd.MM.yyyy' }}</dd>
+                <dt>Создан</dt>
+                <dd>{{ d.member.createdBy ? 'админом: ' + d.member.createdBy : 'сам на сайте' }}</dd>
+            </dl>
+        </section>
+    </div>
+
+    <section class="card">
+        <h2 class="section-title">Выдать или продлить абонемент</h2>
+        @if (!d.member.isActive) {
+        <p class="muted">Пользователь заблокирован: сначала разблокируйте его.</p>
+        } @else {
+        <form class="issue-form" [formGroup]="issueForm" (ngSubmit)="issueMembership()">
+            <p-select formControlName="planId" [options]="planOptions()" optionLabel="label" optionValue="value"
+                placeholder="Выберите тариф" class="issue-plan" />
+            <p-selectbutton formControlName="paymentMethod" [options]="paymentOptions" optionLabel="label"
+                optionValue="value" />
+            <button pButton type="submit" class="issue-btn" [disabled]="busy()">
+                <i class="pi pi-check" pButtonIcon></i>
+                <span pButtonLabel>Оформить</span>
+            </button>
+        </form>
+        @if (issueForm.touched && issueForm.invalid) {
+        <p-message severity="error" variant="simple" size="small">Выберите тариф и способ оплаты</p-message>
+        }
+        <p class="muted hint">Если абонемент уже действует, новый начнётся на следующий день после окончания текущего.</p>
+        }
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">Абонементы</h2>
+        @if (d.memberships.length === 0) {
+        <p class="muted">Абонементов нет</p>
+        } @else {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Тариф</th>
+                        <th>Период</th>
+                        <th>Статус</th>
+                        <th>Оплата</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (m of d.memberships; track m.id) {
+                    <tr [class.cancelled]="m.status === 'cancelled'">
+                        <td>{{ m.planName }}</td>
+                        <td>{{ formatDate(m.startDate) }} - {{ formatDate(m.endDate) }}</td>
+                        <td>
+                            <p-tag [value]="membershipStatus[m.status].label" [severity]="membershipStatus[m.status].severity" />
+                            @if (m.status === 'active') {
+                            <span class="muted days">{{ m.daysLeft }} {{ pluralDays(m.daysLeft) }}</span>
+                            }
+                        </td>
+                        <td>{{ paymentMethod[m.method] || m.method }}</td>
+                        <td>
+                            @if (m.status === 'active' || m.status === 'upcoming') {
+                            <button pButton type="button" class="cancel-btn" severity="danger" text="true" [disabled]="busy()"
+                                (click)="cancelMembership(m.id, m.planName)">Отменить</button>
+                            }
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">Платежи</h2>
+        @if (d.payments.length === 0) {
+        <p class="muted">Платежей нет</p>
+        } @else {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Тариф</th>
+                        <th>Сумма</th>
+                        <th>Способ</th>
+                        <th>Статус</th>
+                        <th>Оформил</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (p of d.payments; track p.id) {
+                    <tr>
+                        <td>{{ p.createdAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+                        <td>{{ p.planName }}</td>
+                        <td>{{ p.amount.toLocaleString('ru-RU') }} ₸</td>
+                        <td>{{ paymentMethod[p.method] || p.method }}</td>
+                        <td>{{ paymentStatus[p.status] || p.status }}</td>
+                        <td>{{ p.createdBy || 'сам на сайте' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
+    }
+</div>

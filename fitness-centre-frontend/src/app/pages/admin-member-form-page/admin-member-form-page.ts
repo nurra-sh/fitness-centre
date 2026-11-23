@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
@@ -15,6 +15,7 @@ import { formatCardNumber, formatDate } from '../../modules/memberships/utils/me
 import { PlansApi } from '../../modules/plans/services/plans-api';
 import { formatTenge } from '../../modules/plans/utils/plans.utils';
 import { phoneValidator } from '../../shared/validators/phone.validator';
+import { MessageService } from 'primeng/api';
 
 /** Последние 10 цифр номера: так сравниваем «8 701...» и «+7 701...» */
 const phoneKey = (phone: string | null) => (phone ?? '').replace(/\D/g, '').slice(-10);
@@ -28,6 +29,13 @@ const phoneKey = (phone: string | null) => (phone ?? '').replace(/\D/g, '').slic
 export class AdminMemberFormPage {
   private readonly formBuilder = inject(NonNullableFormBuilder);
   private readonly adminApi = inject(AdminMembersApi);
+  private readonly router = inject(Router);
+  private readonly messageService = inject(MessageService);
+
+  // /admin/members/new: создание; /admin/members/:id/edit: редактирование (одна форма, как в Scoville)
+  readonly memberId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id')) || null;
+  readonly isEdit = this.memberId !== null;
+  readonly loadingMember = signal(this.isEdit);
 
   readonly saving = signal(false);
   readonly result = signal<CreateMemberResponse | null>(null);
@@ -53,6 +61,13 @@ export class AdminMemberFormPage {
   });
 
   constructor() {
+    if (this.memberId) {
+      this.adminApi.getMember(this.memberId).subscribe((details) => {
+        const { fullName, email, phone, iin } = details.member;
+        this.form.patchValue({ fullName: fullName ?? '', email, phone: phone ?? '', iin: iin ?? '' });
+        this.loadingMember.set(false);
+      });
+    }
     inject(PlansApi)
       .getPlans()
       .pipe(takeUntilDestroyed())
@@ -79,7 +94,11 @@ export class AdminMemberFormPage {
             return of([]);
           }
           return this.adminApi.getMembers({ search: phone, perPage: 5 }).pipe(
-            map((response) => response.data.filter((member) => phoneKey(member.phone) === phoneKey(phone))),
+            map((response) =>
+              response.data.filter(
+                (member) => member.id !== this.memberId && phoneKey(member.phone) === phoneKey(phone)
+              )
+            ),
             catchError(() => of([]))
           );
         }),
@@ -95,6 +114,25 @@ export class AdminMemberFormPage {
     }
 
     const value = this.form.getRawValue();
+        if (this.memberId) {
+      this.saving.set(true);
+      this.adminApi
+        .updateMember(this.memberId, {
+          fullName: value.fullName.trim(),
+          email: value.email.trim().toLowerCase(),
+          phone: value.phone.trim(),
+          iin: value.iin.trim() || null, // пустое поле = убрать ИИН
+        })
+        .pipe(finalize(() => this.saving.set(false)))
+        .subscribe({
+          next: (response) => {
+            this.messageService.add({ key: 'app', severity: 'success', summary: 'Готово', detail: response.message });
+            this.router.navigate(['/admin/members', this.memberId]);
+          },
+          error: (error: HttpErrorResponse) => this.showServerErrors(error),
+        });
+      return;
+    }
     const body: CreateMemberBody = {
       fullName: value.fullName.trim(),
       email: value.email.trim().toLowerCase(),
