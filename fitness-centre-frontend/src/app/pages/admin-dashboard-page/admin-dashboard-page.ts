@@ -16,6 +16,8 @@ import { DashboardStats, MemberRow, MemberStatusFilter } from '../../modules/adm
 import { formatCardNumber, formatDate, pluralDays } from '../../modules/memberships/utils/memberships.utils';
 import { Pagination } from '../../shared/ui/pagination/pagination';
 import { Router, RouterLink } from '@angular/router'
+import { MessageService } from 'primeng/api';
+import { QrScanner } from '../../shared/ui/qr-scanner/qr-scanner';
 
 const PER_PAGE = 10;
 
@@ -42,7 +44,7 @@ function isCardNumber(search: string): boolean {
   selector: 'app-admin-dashboard-page',
   imports: [
     DatePipe, RouterLink, ReactiveFormsModule, ButtonModule, IconFieldModule, InputIconModule,
-    InputTextModule, MessageModule, SelectModule, TagModule, Pagination,
+    InputTextModule, MessageModule, SelectModule, TagModule, Pagination, QrScanner
   ],
   templateUrl: './admin-dashboard-page.html',
   styleUrl: './admin-dashboard-page.scss',
@@ -50,6 +52,7 @@ function isCardNumber(search: string): boolean {
 export class AdminDashboardPage {
   private readonly api = inject(AdminMembersApi);
   private readonly router = inject(Router);
+  private readonly messageService = inject(MessageService);
 
   readonly searchControl = new FormControl('', { nonNullable: true });
   readonly statusControl = new FormControl<MemberStatusFilter | null>(null);
@@ -70,6 +73,7 @@ export class AdminDashboardPage {
   readonly loading = signal(true);
   readonly error = signal(false);
   readonly loadedSearch = signal(''); // поиск, для которого пришёл текущий список
+  readonly scannerOpen = signal(false); // открыто ли окно сканера QR
 
   readonly skeletonRows = Array.from({ length: PER_PAGE }, (_, i) => i);
 
@@ -170,6 +174,16 @@ export class AdminDashboardPage {
   searchNow() {
     this.setQuery({ search: this.searchControl.value.trim(), page: 1 });
   }
+  /** QR отсканирован: подставляем номер в поиск, дальше работает обычная проверка карты */
+  onQrScanned(text: string) {
+    const card = text.replace(/\D/g, '');
+    if (!isCardNumber(card)) {
+      this.messageService.add({ key: 'app', severity: 'warn', summary: 'Не та карта', detail: 'Это не QR карты клуба' });
+      return;
+    }
+    this.searchControl.setValue(card, { emitEvent: false });
+    this.searchNow();
+  }
 
   goToPage(page: number) {
     const lastPage = this.meta()?.lastPage ?? 1;
@@ -184,8 +198,8 @@ export class AdminDashboardPage {
     this.api.getStats().subscribe({ next: (stats) => this.stats.set(stats) });
   }
 
-    /** Клик по строке открывает карточку мембера */
-    /** Клик по строке открывает карточку пользователя */
+  /** Клик по строке открывает карточку мембера */
+  /** Клик по строке открывает карточку пользователя */
   openMember(member: MemberRow) {
     this.router.navigate(['/admin/members', member.id]);
   }

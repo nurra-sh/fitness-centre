@@ -27,7 +27,10 @@
             <p class="club-card-label">Карта клуба</p>
             @if (info.cardNumber) {
             <p class="club-card-number">{{ formatCardNumber(info.cardNumber) }}</p>
-            <p class="club-card-hint">Назовите этот номер на ресепшене</p>
+             <div class="club-card-qr">
+                <qrcode [qrdata]="info.cardNumber" [width]="200" [margin]="2" errorCorrectionLevel="M" />
+            </div>
+            <p class="club-card-hint">Покажите QR или назовите номер на ресепшене</p>
             } @else {
             <p class="club-card-empty">Номер карты выдаётся после первой оплаты абонемента.</p>
             }

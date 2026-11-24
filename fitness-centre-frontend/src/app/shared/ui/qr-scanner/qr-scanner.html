@@ -1,0 +1,19 @@
+<p-dialog header="Сканирование QR карты" [(visible)]="visible" [modal]="true" [draggable]="false"
+    [dismissableMask]="true" [style]="{ width: '28rem' }" [breakpoints]="{ '575px': '95vw' }">
+    <!-- видео есть только при открытом окне, поэтому камера горит только пока окно открыто -->
+    @if (visible()) {
+    @if (problem(); as text) {
+    <p-message severity="error">{{ text }}</p-message>
+    } @else {
+    <p class="hint">Поднесите QR из «Мой абонемент» к камере</p>
+    }
+
+    @if (cameras().length > 1) {
+    <p-select class="camera-select" [options]="cameras()" optionLabel="label" optionValue="deviceId"
+        [ngModel]="cameraId()" (ngModelChange)="chooseCamera($event)" placeholder="Камера по умолчанию" />
+    }
+
+    <video #video class="scanner" muted playsinline></video>
+    <p class="note">Видео чёрное? Проверьте шторку над камерой и клавишу камеры на клавиатуре.</p>
+    }
+</p-dialog>

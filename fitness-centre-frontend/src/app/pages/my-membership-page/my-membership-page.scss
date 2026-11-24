@@ -126,7 +126,15 @@
 .club-card-empty {
     margin-top: 0.5rem;
 }
-
+/* QR на белом фоне: на тёмном камера читает хуже */
+.club-card-qr {
+    display: inline-block;
+    margin: 0.25rem 0 0.75rem;
+    padding: 0.5rem;
+    border-radius: 10px;
+    background: #fff;
+    line-height: 0;
+}
 /* ---------- Текущий абонемент ---------- */
 .membership {
     display: flex;

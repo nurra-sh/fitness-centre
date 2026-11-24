@@ -28,7 +28,9 @@ export const routes: Routes = [
             },
             {
                 path: 'my-membership',
-                component: MyMembershipPage,
+                                // отдельный файл: библиотека QR грузится только на этой странице
+                loadComponent: () =>
+                    import('./pages/my-membership-page/my-membership-page').then((m) => m.MyMembershipPage),
                 canActivate: [authGuard]
             },
             {

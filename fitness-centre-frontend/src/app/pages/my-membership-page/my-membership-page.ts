@@ -5,13 +5,14 @@ import { switchMap, takeWhile, timer } from 'rxjs';
 import { MembershipsApi } from '../../modules/memberships/services/memberships-api';
 import { MyMembershipResponse } from '../../modules/memberships/types/memberships.types';
 import { formatCardNumber, formatDate, pluralDays } from '../../modules/memberships/utils/memberships.utils';
+import { QRCodeComponent } from 'angularx-qrcode';
 
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLLS = 10; // 10 раз по 2 секунды: столько ждём подтверждение оплаты от Stripe
 
 @Component({
   selector: 'app-my-membership-page',
-  imports: [RouterLink],
+  imports: [RouterLink, QRCodeComponent],
   templateUrl: './my-membership-page.html',
   styleUrl: './my-membership-page.scss',
 })

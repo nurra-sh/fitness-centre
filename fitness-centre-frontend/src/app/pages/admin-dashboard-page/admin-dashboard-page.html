@@ -42,7 +42,10 @@
 
         <p-select class="admin-status" [formControl]="statusControl" [options]="statusOptions" optionLabel="label"
             optionValue="value" placeholder="Все статусы" [showClear]="true" />
-
+        <button pButton type="button" severity="secondary" (click)="scannerOpen.set(true)">
+            <i class="pi pi-qrcode" pButtonIcon></i>
+            <span pButtonLabel>Сканировать QR</span>
+        </button>
         <button pButton type="button" class="refresh-btn" severity="secondary" outlined="true" (click)="refresh()">
             <i class="pi pi-refresh" pButtonIcon></i>
             <span pButtonLabel>Обновить</span>
@@ -119,6 +122,8 @@
             </tbody>
         </table>
     </div>
+
+    <app-qr-scanner [(visible)]="scannerOpen" (scanned)="onQrScanned($event)" />
 
     @if (meta(); as pagination) {
     <app-pagination [meta]="pagination" (pageChange)="goToPage($event)" />

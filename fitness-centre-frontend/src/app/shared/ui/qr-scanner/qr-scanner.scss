@@ -1,0 +1,24 @@
+.hint {
+    margin: 0 0 0.75rem;
+    color: #5f6b76;
+}
+
+.camera-select {
+    width: 100%;
+    margin-bottom: 0.75rem;
+}
+
+.scanner {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #000;
+}
+
+.note {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    color: #5f6b76;
+}
