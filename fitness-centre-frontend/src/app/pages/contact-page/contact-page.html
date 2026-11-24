@@ -1,0 +1,129 @@
+<section class="page-header">
+    <div class="container">
+        <p class="page-tag">Контакты</p>
+        <h1 class="page-title">Как нас найти</h1>
+        <p class="page-subtitle">
+            Приходите в клуб, звоните или пишите. Поможем выбрать абонемент и ответим на вопросы об оплате.
+        </p>
+    </div>
+</section>
+
+<!-- Контакты и карта -->
+<section class="section">
+    <div class="container contacts">
+        <div class="contacts-list">
+            @for (item of contacts; track item.label) {
+            <div class="contact-row">
+                <span class="icon-box" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24">
+                        <path [attr.d]="item.icon" />
+                    </svg>
+                </span>
+                <div class="contact-body">
+                    <p class="contact-label">{{ item.label }}</p>
+                    <p class="contact-value">{{ item.value }}</p>
+                </div>
+                @if (item.action) {
+                <button class="btn btn--small" type="button" (click)="soon()">{{ item.action }}</button>
+                }
+            </div>
+            }
+            <p class="contacts-note">
+                На ресепшене назовите номер карты клуба или покажите QR-код из раздела «Мой абонемент».
+            </p>
+        </div>
+
+        <!-- Карта-заглушка: нарисованная схема вместо 2ГИС -->
+        <div class="map">
+            <svg class="map-bg" viewBox="0 0 640 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="640" height="560" fill="#eef3f0" />
+                <path d="M-20 470 C 120 430, 200 520, 340 480 S 560 420, 680 450 L 680 520 C 560 490, 460 560, 340 545 S 120 500, -20 540 Z" fill="#dce8ec" />
+                <rect x="390" y="250" width="200" height="150" rx="18" fill="#d6eddf" />
+                <circle cx="430" cy="290" r="12" fill="#c2e4cf" />
+                <circle cx="470" cy="330" r="15" fill="#c2e4cf" />
+                <circle cx="540" cy="295" r="13" fill="#c2e4cf" />
+                <circle cx="520" cy="365" r="11" fill="#c2e4cf" />
+                <circle cx="440" cy="370" r="9" fill="#c2e4cf" />
+                <rect x="30" y="30" width="170" height="100" rx="6" fill="#e2e9e5" />
+                <rect x="290" y="30" width="140" height="100" rx="6" fill="#e2e9e5" />
+                <rect x="470" y="30" width="150" height="160" rx="6" fill="#e2e9e5" />
+                <rect x="30" y="210" width="170" height="80" rx="6" fill="#e2e9e5" />
+                <rect x="30" y="320" width="170" height="90" rx="6" fill="#e2e9e5" />
+                <rect x="290" y="300" width="70" height="100" rx="6" fill="#e2e9e5" />
+                <path d="M0 170 H640" stroke="#fff" stroke-width="22" />
+                <path d="M245 0 V560" stroke="#fff" stroke-width="22" />
+                <path d="M0 255 H245 M245 230 H640 M445 0 V170 M115 170 V430" stroke="#fff" stroke-width="9" />
+                <path d="M245 430 L640 210" stroke="#fff" stroke-width="14" />
+                <rect x="286" y="196" width="84" height="76" rx="6" fill="#c9ebda" stroke="#059669" stroke-width="2" />
+                <path d="M328 120 c-15 0 -26 11 -26 25 c0 19 26 45 26 45 s26 -26 26 -45 c0 -14 -11 -25 -26 -25z" fill="#059669" />
+                <circle cx="328" cy="145" r="9" fill="#fff" />
+            </svg>
+
+            <div class="map-label">
+                <p class="map-label-title">{{ club.name }}</p>
+                <p class="map-label-text">{{ club.address }}</p>
+            </div>
+
+            <div class="map-actions">
+                <button class="btn btn--primary" type="button" (click)="soon()">
+                    <i class="pi pi-send" aria-hidden="true"></i> Построить маршрут
+                </button>
+                <button class="btn btn--plain" type="button" (click)="soon()">Открыть в 2ГИС</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Форма и подсказки -->
+<section class="section section--soft">
+    <div class="container feedback">
+        <form class="feedback-form" [formGroup]="form" (ngSubmit)="send()">
+            <h2 class="form-title">Напишите нам</h2>
+            <p class="section-text">Ответим в рабочее время клуба.</p>
+
+            <div class="form-row">
+                <div class="field">
+                    <label for="c-name">Имя *</label>
+                    <input id="c-name" type="text" formControlName="name" placeholder="Как к вам обращаться" />
+                    @if (form.controls.name.touched && form.controls.name.invalid) {
+                    <p class="field-error">Введите имя</p>
+                    }
+                </div>
+                <div class="field">
+                    <label for="c-contact">Телефон или почта *</label>
+                    <input id="c-contact" type="text" formControlName="contact" placeholder="+7 701 123 45 67" />
+                    @if (form.controls.contact.touched && form.controls.contact.invalid) {
+                    <p class="field-error">Укажите, как с вами связаться</p>
+                    }
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="c-message">Сообщение *</label>
+                <textarea id="c-message" rows="5" formControlName="message"
+                    placeholder="Например: хочу узнать про групповые занятия"></textarea>
+                @if (form.controls.message.touched && form.controls.message.invalid) {
+                <p class="field-error">Напишите сообщение</p>
+                }
+            </div>
+
+            <button class="btn btn--primary form-submit" type="submit">Отправить сообщение</button>
+        </form>
+
+        <div class="feedback-side">
+            <div>
+                <h3 class="side-title">Вопросы об абонементах</h3>
+                <p class="section-text">
+                    Когда начинается абонемент, как оплатить и можно ли вернуть деньги — ответы собраны на странице
+                    абонементов.
+                </p>
+                <a class="text-link" routerLink="/plans" fragment="faq">Открыть частые вопросы</a>
+            </div>
+            <div class="side-block">
+                <h3 class="side-title">Уже занимаетесь у нас?</h3>
+                <p class="section-text">Остаток дней, номер карты и QR-код всегда в разделе «Мой абонемент».</p>
+                <a class="btn btn--outline side-btn" routerLink="/my-membership">Мой абонемент</a>
+            </div>
+        </div>
+    </div>
+</section>

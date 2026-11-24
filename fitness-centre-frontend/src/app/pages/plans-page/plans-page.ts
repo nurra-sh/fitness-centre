@@ -10,6 +10,7 @@ import { PaymentMethod } from '../../modules/memberships/types/memberships.types
 import { PlansApi } from '../../modules/plans/services/plans-api';
 import { Plan } from '../../modules/plans/types/plans.types';
 import { calcSavingPercent, formatTenge, pricePerMonth } from '../../modules/plans/utils/plans.utils';
+import { ViewportScroller } from '@angular/common';
 
 @Component({
   selector: 'app-plans-page',
@@ -21,6 +22,8 @@ export class PlansPage {
   readonly plans = signal<Plan[]>([]);
   readonly plansLoading = signal(true);
   readonly plansError = signal(false);
+  private readonly fragment = inject(ActivatedRoute).snapshot.fragment;
+  private readonly viewportScroller = inject(ViewportScroller);
 
   readonly formatTenge = formatTenge;
   readonly pricePerMonth = pricePerMonth;
@@ -70,6 +73,10 @@ export class PlansPage {
         next: (plans) => {
           this.plans.set(plans);
           this.plansLoading.set(false);
+          // тарифы раздвинули страницу: прокручиваем к якорю ещё раз, когда они уже нарисованы
+          if (this.fragment) {
+            setTimeout(() => this.viewportScroller.scrollToAnchor(this.fragment!));
+          }
         },
         error: () => {
           this.plansError.set(true);

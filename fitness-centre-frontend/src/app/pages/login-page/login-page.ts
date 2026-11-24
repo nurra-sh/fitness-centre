@@ -5,6 +5,7 @@ import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
+import { RolesIdEnum } from '../../modules/auth/types/auth.types';
 import { AuthApi } from '../../modules/auth/services/auth-api';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -38,11 +39,14 @@ export class LoginPage {
       .pipe(finalize(() => this.loadingSignal.set(false)))
       .subscribe({
         next: (response) => {
-          console.log(response)
-           if (response) {
-            // временный пароль от админа: сразу на смену пароля
-            this.router.navigateByUrl(response.user?.mustChangePassword ? '/change-password' : '/')
+          const user = response.user
+          let target = '/'
+          if (user?.mustChangePassword) {
+            target = '/change-password' // временный пароль от админа: сначала смена пароля
+          } else if (user?.roleId === RolesIdEnum.ADMIN) {
+            target = '/admin/dashboard' // админа сразу в панель
           }
+          this.router.navigateByUrl(target)
         }
       })
   }

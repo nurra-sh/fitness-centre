@@ -1,0 +1,384 @@
+:host {
+    --green: var(--p-primary-color, #10b981);
+    --green-dark: var(--p-primary-600, #059669);
+    --text: #1f2933;
+    --muted: #5f6b76;
+    --border: #dfe6e1;
+    --soft: #f4f7f5;
+    --green-soft: #e7f6ef;
+    display: block;
+    color: var(--text);
+}
+
+.container {
+    width: min(1315px, calc(100% - 2rem));
+    margin: 0 auto;
+}
+
+/* ---------- Кнопки (как на главной и в абонементах) ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.7rem 1.4rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.btn--primary {
+    background: var(--green-dark);
+    color: #fff;
+
+    &:hover {
+        background: #047857;
+    }
+}
+
+.btn--white {
+    background: #fff;
+    color: var(--green-dark);
+
+    &:hover {
+        background: var(--soft);
+    }
+}
+
+.btn--light {
+    background: transparent;
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.75);
+
+    &:hover {
+        background: rgb(255 255 255 / 0.15);
+    }
+}
+
+.text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.5rem;
+    font-weight: 600;
+    color: var(--green-dark);
+    text-decoration: none;
+    border-bottom: 2px solid #a7e3c9;
+
+    &:hover {
+        border-bottom-color: var(--green-dark);
+    }
+}
+
+/* ---------- Заголовок страницы (как в абонементах) ---------- */
+.page-header {
+    padding: 4rem 0 12rem;
+    background: var(--soft);
+    text-align: center;
+}
+
+.page-tag {
+    display: inline-block;
+    margin-bottom: 1rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    background: var(--green);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.page-title {
+    max-width: 820px;
+    margin: 0 auto;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1.15;
+    font-weight: 800;
+}
+
+.page-subtitle {
+    max-width: 620px;
+    margin: 0.75rem auto 0;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+/* фото заходит на серую шапку снизу */
+.about-photo {
+    display: block;
+    width: 100%;
+    height: 480px;
+    margin-top: -9rem;
+    object-fit: cover;
+    object-position: 60% 35%;
+    border-radius: 14px;
+}
+
+/* ---------- Общие для секций ---------- */
+.section {
+    padding: 5.5rem 0;
+}
+
+.section--soft {
+    background: var(--soft);
+}
+
+.section-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    line-height: 1.15;
+    font-weight: 800;
+}
+
+.section-text {
+    margin-top: 1rem;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.item-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.item-text {
+    margin-top: 0.35rem;
+    line-height: 1.55;
+    color: var(--muted);
+}
+
+/* ---------- Что есть в клубе ---------- */
+.facilities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem 4rem;
+}
+
+.facilities-intro {
+    flex: 1 1 280px;
+    max-width: 380px;
+}
+
+.facilities-grid {
+    flex: 2 1 560px;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    column-gap: 2.5rem;
+}
+
+.facility {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.1rem;
+    padding: 1.6rem 0 1.75rem;
+    border-top: 1px solid var(--border);
+}
+
+.icon-box {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: var(--green-soft);
+
+    path {
+        fill: none;
+        stroke: var(--green-dark);
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+}
+
+/* ---------- Как устроено членство ---------- */
+.membership {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3.5rem 5rem;
+}
+
+.membership-card-wrap {
+    flex: 1 1 400px;
+    display: flex;
+    justify-content: center;
+}
+
+.membership-info {
+    flex: 1 1 420px;
+    max-width: 560px;
+}
+
+.club-card {
+    width: 100%;
+    max-width: 500px;
+    aspect-ratio: 1.586 / 1;
+    padding: 1.75rem 1.9rem;
+    border-radius: 18px;
+    background: var(--green-dark);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.club-card-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+
+    img {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: #fff;
+        object-fit: cover;
+    }
+}
+
+.club-card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem;
+}
+
+.club-card-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.club-card-number {
+    margin-top: 0.4rem;
+    font-size: clamp(1.2rem, 2.4vw, 1.7rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.club-card-qr {
+    flex: none;
+    width: clamp(84px, 22%, 124px);
+    padding: 8px;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    margin: 2.25rem 0;
+    list-style: none;
+}
+
+.step {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.1rem;
+}
+
+.step-num {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--green-dark);
+    color: #fff;
+    font-weight: 700;
+}
+
+.step .item-title {
+    padding-top: 0.45rem;
+}
+
+/* ---------- Тренеры ---------- */
+.trainers-intro {
+    max-width: 620px;
+}
+
+.trainers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2.75rem;
+}
+
+.trainer-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 5;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--soft);
+
+    circle,
+    path {
+        fill: none;
+        stroke: #aebdb5;
+        stroke-width: 2;
+    }
+}
+
+.trainer-name {
+    margin-top: 1rem;
+}
+
+/* ---------- Зелёная полоса ---------- */
+.cta {
+    padding: 4.5rem 0;
+    background: var(--green-dark);
+    color: #fff;
+}
+
+.cta-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.75rem 3rem;
+}
+
+.cta-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+}
+
+.cta-text {
+    margin-top: 0.75rem;
+    color: rgb(255 255 255 / 0.9);
+}
+
+.cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+@media (max-width: 720px) {
+    .page-header {
+        padding-bottom: 8rem;
+    }
+
+    .about-photo {
+        height: 260px;
+        margin-top: -6rem;
+    }
+
+    .section {
+        padding: 3.5rem 0;
+    }
+}

@@ -1,0 +1,374 @@
+:host {
+    --green: var(--p-primary-color, #10b981);
+    --green-dark: var(--p-primary-600, #059669);
+    --text: #1f2933;
+    --muted: #5f6b76;
+    --border: #dfe6e1;
+    --soft: #f4f7f5;
+    --green-soft: #e7f6ef;
+    display: block;
+    color: var(--text);
+}
+
+.container {
+    width: min(1315px, calc(100% - 2rem));
+    margin: 0 auto;
+}
+
+/* ---------- Кнопки (как на главной и в абонементах) ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.4rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.btn--primary {
+    background: var(--green-dark);
+    color: #fff;
+
+    &:hover {
+        background: #047857;
+    }
+}
+
+.btn--outline {
+    background: transparent;
+    color: var(--green-dark);
+    border-color: var(--green-dark);
+
+    &:hover {
+        background: var(--green-dark);
+        color: #fff;
+    }
+}
+
+.btn--plain {
+    background: #fff;
+    color: var(--text);
+    border-color: #cbd5d0;
+
+    &:hover {
+        background: var(--soft);
+    }
+}
+
+.btn--small {
+    flex: none;
+    padding: 0.55rem 0.9rem;
+    background: #fff;
+    color: var(--green-dark);
+    border-color: #b9e2cf;
+
+    &:hover {
+        background: var(--green-soft);
+    }
+}
+
+.text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.4rem;
+    font-weight: 600;
+    color: var(--green-dark);
+    text-decoration: none;
+    border-bottom: 2px solid #a7e3c9;
+
+    &:hover {
+        border-bottom-color: var(--green-dark);
+    }
+}
+
+/* ---------- Заголовок страницы (как в абонементах) ---------- */
+.page-header {
+    padding: 4rem 0 3.5rem;
+    background: var(--soft);
+    text-align: center;
+}
+
+.page-tag {
+    display: inline-block;
+    margin-bottom: 1rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    background: var(--green);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.page-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1.15;
+    font-weight: 800;
+}
+
+.page-subtitle {
+    max-width: 600px;
+    margin: 0.75rem auto 0;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+/* ---------- Общие для секций ---------- */
+.section {
+    padding: 4.5rem 0 5.5rem;
+}
+
+.section--soft {
+    padding-top: 5.5rem;
+    background: var(--soft);
+}
+
+.section-text {
+    margin-top: 0.6rem;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.icon-box {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: var(--green-soft);
+
+    path {
+        fill: none;
+        stroke: var(--green-dark);
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+}
+
+/* ---------- Контакты и карта ---------- */
+.contacts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 2.5rem 3.5rem;
+}
+
+.contacts-list {
+    flex: 1 1 380px;
+    max-width: 520px;
+}
+
+.contact-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.1rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.contact-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.contact-label {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.contact-value {
+    margin-top: 0.25rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.45;
+    white-space: pre-line; // часы работы в две строки
+}
+
+.contacts-note {
+    margin-top: 1.5rem;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.map {
+    position: relative;
+    flex: 1.4 1 480px;
+    min-width: 0;
+    min-height: 520px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #eef3f0;
+}
+
+.map-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.map-label {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    max-width: 280px;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.map-label-title {
+    font-weight: 700;
+}
+
+.map-label-text {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.map-actions {
+    position: absolute;
+    left: 1.5rem;
+    bottom: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+/* ---------- Форма ---------- */
+.feedback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 3rem 5rem;
+}
+
+.feedback-form {
+    flex: 1.3 1 460px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.form-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.form-title + .section-text {
+    margin-top: -0.6rem;
+}
+
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 1rem;
+
+    .field {
+        flex: 1 1 220px;
+    }
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    label {
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    input,
+    textarea {
+        width: 100%;
+        padding: 0.75rem 0.9rem;
+        border: 1px solid #cbd5d0;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--text);
+        font: inherit;
+
+        &:focus {
+            outline: 2px solid var(--green);
+            outline-offset: 1px;
+        }
+
+        &.ng-touched.ng-invalid {
+            border-color: #dc2626;
+        }
+    }
+
+    textarea {
+        resize: vertical;
+    }
+}
+
+.field-error {
+    font-size: 0.85rem;
+    color: #dc2626;
+}
+
+.form-submit {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+}
+
+.feedback-side {
+    flex: 1 1 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    padding-top: 0.5rem;
+}
+
+.side-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.side-block {
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+}
+
+.side-btn {
+    margin-top: 1.1rem;
+}
+
+@media (max-width: 720px) {
+    .section,
+    .section--soft {
+        padding: 3rem 0;
+    }
+
+    .contact-row {
+        flex-wrap: wrap;
+    }
+
+    .map {
+        min-height: 420px;
+    }
+
+    .feedback-form {
+        padding: 1.5rem;
+    }
+}

@@ -4,6 +4,8 @@
 
 .app-shell {
     min-height: 100dvh;
+    display: flex;
+    flex-direction: column; // футер прижат к низу, даже если страница короткая
     background: var(--p-surface-0);
 }
 
@@ -17,6 +19,8 @@
 }
 
 .auth-container {
+    flex: 1;
+
     &.active {
         background-image: url('../../../assets/images/topography.png');
         background-size: cover;
@@ -24,3 +28,4 @@
         background-repeat: no-repeat;
     }
 }
+
