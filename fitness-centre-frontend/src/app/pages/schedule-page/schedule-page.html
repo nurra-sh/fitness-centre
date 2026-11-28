@@ -1,0 +1,19 @@
+<section class="page-header">
+    <div class="container">
+        <p class="page-tag">Расписание</p>
+        <h1 class="page-title">Групповые занятия</h1>
+        <p class="page-subtitle">
+            Йога, функциональный тренинг, пилатес, стретчинг и зумба. Занятия входят в абонементы на 3, 6 и 12 месяцев.
+        </p>
+    </div>
+</section>
+
+<section class="container schedule-body">
+    @if (error()) {
+    <p class="error">Не удалось загрузить расписание. Попробуйте обновить страницу.</p>
+    }
+
+    <app-week-schedule [schedule]="schedule()" [loading]="loading()" (weekChange)="changeWeek($event)" />
+
+    <p class="note">Время указано по Алматы.</p>
+</section>

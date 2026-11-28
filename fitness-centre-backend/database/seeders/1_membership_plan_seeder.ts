@@ -9,8 +9,9 @@ export default class extends BaseSeeder {
         name: '1 месяц',
         durationMonths: 1,
         price: 22000,
-        perks: ['Безлимитное посещение зала', 'Раздевалка и душевые', 'Вводная консультация тренера'],
+        perks: ['Безлимитное посещение зала', 'Раздевалка и душевые', 'Вводная экскурсия по залу'],
         isHighlighted: false,
+        includesGroupClasses: false,
         sortOrder: 1,
       },
       {
@@ -20,6 +21,7 @@ export default class extends BaseSeeder {
         price: 57000,
         perks: ['Безлимитное посещение зала', 'Групповые занятия', 'Раздевалка и душевые'],
         isHighlighted: false,
+        includesGroupClasses: true,
         sortOrder: 2,
       },
       {
@@ -27,8 +29,9 @@ export default class extends BaseSeeder {
         name: '6 месяцев',
         durationMonths: 6,
         price: 105000,
-        perks: ['Безлимитное посещение зала', 'Групповые занятия', '1 персональная тренировка'],
+        perks: ['Безлимитное посещение зала', 'Групповые занятия', '1 гостевой визит для друга'],
         isHighlighted: false,
+        includesGroupClasses: true,
         sortOrder: 3,
       },
       {
@@ -36,8 +39,9 @@ export default class extends BaseSeeder {
         name: '12 месяцев',
         durationMonths: 12,
         price: 190000,
-        perks: ['Безлимитное посещение зала', 'Групповые занятия', '3 персональные тренировки'],
+        perks: ['Безлимитное посещение зала', 'Групповые занятия', '3 гостевых визита для друга'],
         isHighlighted: true,
+        includesGroupClasses: true,
         sortOrder: 4,
       },
     ])

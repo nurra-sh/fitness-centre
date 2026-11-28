@@ -47,6 +47,10 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column()
   declare createdByAdminId: number | null
 
+  /** Описание тренера для «О нас» (у обычных пользователей null) */
+  @column()
+  declare bio: string | null
+
   @belongsTo(() => Role)
   declare role: BelongsTo<typeof Role>
 

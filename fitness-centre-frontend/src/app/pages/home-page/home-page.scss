@@ -160,6 +160,181 @@
     color: var(--muted);
 }
 
+/* ---------- Галерея ---------- */
+.gallery {
+    padding: 1rem 0 5rem;
+    background: #fff;
+}
+
+.gallery-track {
+    // полоса прокрутки не нужна: листают стрелками, точками или свайпом
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.gallery-slide {
+    position: relative;
+    aspect-ratio: 16 / 7;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--soft);
+}
+
+.gallery-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.gallery-caption {
+    position: absolute;
+    left: 1.5rem;
+    bottom: 1.5rem;
+    max-width: 400px;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    background: #fff;
+    text-align: left;
+}
+
+.gallery-tag {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 6px;
+    background: #e7f6ef;
+    color: var(--green-dark);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.gallery-title {
+    margin-top: 0.5rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.gallery-text {
+    margin-top: 0.25rem;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.gallery-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+.gallery-dots {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+// класс p-carousel-indicator-active ставит сам PrimeNG на точку текущего слайда
+.gallery-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--border);
+    cursor: pointer;
+    transition: width 200ms ease, background-color 200ms ease;
+
+    &:hover {
+        background: #bfd0c5;
+    }
+
+    &.p-carousel-indicator-active {
+        width: 36px;
+        background: var(--green);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--green-dark);
+        outline-offset: 3px;
+    }
+}
+
+.gallery-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.gallery-counter {
+    margin-right: 0.5rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+
+    b {
+        color: var(--text);
+    }
+}
+
+.gallery-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+
+    &:hover {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--green-dark);
+        outline-offset: 2px;
+    }
+}
+
+@media (max-width: 640px) {
+    .gallery-slide {
+        aspect-ratio: 4 / 3;
+    }
+
+    .gallery-caption {
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        max-width: none;
+        padding: 0.75rem 1rem;
+    }
+
+    .gallery-title {
+        font-size: 1rem;
+    }
+
+    .gallery-text {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gallery-dot,
+    .gallery-arrow {
+        transition: none;
+    }
+}
+
 /* ---------- Абонементы ---------- */
 .plans {
     padding: 5rem 0;

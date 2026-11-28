@@ -7,6 +7,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
 import apiRequestInterpector from './core/interceptors/api-request.interceptor';
 import apiResponseInterpector from './core/interceptors/api-response.interceptor';
+import { PRIMENG_RU } from './core/constants/primeng-ru.constants';
 
 
 export const appConfig: ApplicationConfig = {
@@ -21,7 +22,8 @@ export const appConfig: ApplicationConfig = {
         options: {
           darkModeSelector: 'dark-mode',
         }
-      }
+      },
+      translation: PRIMENG_RU
     })
   ]
 };

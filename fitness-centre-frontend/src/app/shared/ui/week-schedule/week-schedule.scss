@@ -1,0 +1,215 @@
+:host {
+    display: block;
+}
+
+/* ---------- Переключатель недель ---------- */
+.week-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.week-arrows {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.week-title {
+    min-width: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.nav-btn,
+.today-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    border: 1px solid #dfe6e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #1f2933;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background: #f4f7f5;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+}
+
+.nav-btn {
+    width: 40px;
+}
+
+.today-btn {
+    padding: 0 0.9rem;
+    font-weight: 600;
+}
+
+.state {
+    padding: 2rem 0;
+    color: #5f6b76;
+}
+
+/* ---------- Сетка: 7 колонок ---------- */
+.week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.6rem;
+    transition: opacity 120ms ease;
+
+    &.is-loading {
+        opacity: 0.5; // пока грузится другая неделя, старая видна бледно
+    }
+}
+
+.day {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 220px;
+    padding: 0.6rem;
+    border: 1px solid #dfe6e1;
+    border-radius: 12px;
+    background: #f4f7f5;
+
+    &.today {
+        border-color: var(--p-primary-color, #10b981);
+        background: #e7f6ef;
+    }
+}
+
+.day-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0 0.2rem 0.3rem;
+}
+
+.day-name {
+    font-weight: 700;
+}
+
+.day-date {
+    font-size: 0.85rem;
+    color: #5f6b76;
+}
+
+.today-mark {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--p-primary-600, #059669);
+}
+
+.no-classes {
+    padding: 0 0.2rem;
+    font-size: 0.85rem;
+    color: #8a96a1;
+}
+
+/* ---------- Карточка занятия ---------- */
+.class-card {
+    --type-color: #10b981;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.55rem 0.6rem;
+    border: 1px solid #dfe6e1;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 0.85rem;
+    line-height: 1.35;
+
+    &.clickable {
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--type-color);
+            outline: none;
+        }
+    }
+
+    &.past {
+        opacity: 0.55;
+    }
+
+    &.cancelled .class-name {
+        text-decoration: line-through;
+    }
+}
+
+// цвет точки у названия: у каждого вида свой
+.type-yoga { --type-color: #10b981; }
+.type-functional { --type-color: #f97316; }
+.type-pilates { --type-color: #8b5cf6; }
+.type-stretching { --type-color: #0ea5e9; }
+.type-zumba { --type-color: #ec4899; }
+
+.class-time {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.class-name {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+
+    &::before {
+        content: '';
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--type-color);
+    }
+}
+
+.class-trainer {
+    color: #5f6b76;
+}
+
+.class-places {
+    color: #047857;
+    font-size: 0.8rem;
+}
+
+.class-badge {
+    align-self: flex-start;
+    margin-top: 0.15rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 4px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* ---------- Планшет и телефон: дни списком ---------- */
+@media (max-width: 1000px) {
+    .week-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .day {
+        min-height: 0;
+    }
+
+    .class-card {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 0.75rem;
+    }
+}

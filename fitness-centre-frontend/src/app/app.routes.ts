@@ -27,6 +27,10 @@ export const routes: Routes = [
                 component: PlansPage
             },
             {
+                path: 'schedule',
+                loadComponent: () => import('./pages/schedule-page/schedule-page').then((m) => m.SchedulePage)
+            },
+            {
                 path: 'about',
                 loadComponent: () => import('./pages/about-page/about-page').then((m) => m.AboutPage)
             },
@@ -81,6 +85,11 @@ export const routes: Routes = [
                         path: 'members/:id',
                         loadComponent: () =>
                             import('./pages/admin-member-page/admin-member-page').then((m) => m.AdminMemberPage)
+                    },
+                     {
+                        path: 'schedule',
+                        loadComponent: () =>
+                            import('./pages/admin-schedule-page/admin-schedule-page').then((m) => m.AdminSchedulePage)
                     },
                     {
                         path: 'members/:id/edit',

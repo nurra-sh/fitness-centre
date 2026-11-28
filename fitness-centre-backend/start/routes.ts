@@ -16,6 +16,8 @@ import MembershipsController from '#controllers/memberships_controller'
 import WebhooksController from '#controllers/webhooks_controller'
 import AdminDashboardsController from '#controllers/admin_dashboards_controller'
 import AdminMembersController from '#controllers/admin_members_controller'
+import ScheduleController from '#controllers/schedule_controller'
+import AdminClassesController from '#controllers/admin_classes_controller'
 
 router.get('/', async () => {
   return {
@@ -31,6 +33,8 @@ router.group(() => {
 
   }).prefix('auth')
   router.get('plans', [PlansController, 'index'])
+  router.get('schedule', [ScheduleController, 'index']) 
+    router.get('trainers', [ScheduleController, 'trainers']) 
   router
     .group(() => {
       router.get('me', [MembershipsController, 'me'])
@@ -61,6 +65,11 @@ router
       })
       .prefix('members/:id')
       .where('id', router.matchers.number())
+
+       router.post('classes', [AdminClassesController, 'store']) 
+       router 
+      .post('classes/:id/cancel', [AdminClassesController, 'cancel']) 
+      .where('id', router.matchers.number()) 
   })
 
   .prefix('/api/v1/admin')

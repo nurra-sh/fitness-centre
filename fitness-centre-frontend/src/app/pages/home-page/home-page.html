@@ -32,6 +32,51 @@
     </div>
 </section>
 
+<section class="gallery" aria-labelledby="gallery-title">
+    <div class="container">
+        <h2 class="section-title" id="gallery-title">Как выглядит клуб</h2>
+        <p class="section-subtitle">Посмотрите залы и зоны отдыха до первой тренировки.</p>
+
+        <p-carousel class="gallery-carousel" align="center" [loop]="true" [spacing]="16"
+            (onPageChange)="activeSlide.set($event.value)" (mouseenter)="stopAutoplay()"
+            (mouseleave)="startAutoplay()" (focusin)="stopAutoplay()" (focusout)="startAutoplay()">
+            <p-carousel-content class="gallery-track">
+                @for (photo of gallery; track photo.src) {
+                <p-carousel-item class="gallery-slide">
+                    <img class="gallery-img" [src]="photo.src" [alt]="photo.title" />
+                    <div class="gallery-caption">
+                        <span class="gallery-tag">{{ photo.tag }}</span>
+                        <h3 class="gallery-title">{{ photo.title }}</h3>
+                        <p class="gallery-text">{{ photo.text }}</p>
+                    </div>
+                </p-carousel-item>
+                }
+            </p-carousel-content>
+
+            <div class="gallery-controls">
+                <div class="gallery-dots">
+                    @for (photo of gallery; track photo.src; let i = $index) {
+                    <button class="gallery-dot" type="button" pCarouselIndicator [page]="i"
+                        [attr.aria-label]="'Фото ' + (i + 1) + ': ' + photo.title"></button>
+                    }
+                </div>
+
+                <div class="gallery-nav">
+                    <span class="gallery-counter">
+                        <b>{{ pad(activeSlide() + 1) }}</b> / {{ pad(gallery.length) }}
+                    </span>
+                    <button class="gallery-arrow" type="button" pCarouselPrev aria-label="Предыдущее фото">
+                        <i class="pi pi-arrow-left"></i>
+                    </button>
+                    <button class="gallery-arrow" type="button" pCarouselNext aria-label="Следующее фото">
+                        <i class="pi pi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </p-carousel>
+    </div>
+</section>
+
 <section class="plans" #plansSection>
     <div class="container">
         <h2 class="section-title">Выберите абонемент</h2>

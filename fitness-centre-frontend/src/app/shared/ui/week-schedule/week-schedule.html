@@ -1,0 +1,50 @@
+<div class="week-nav">
+    <div class="week-arrows">
+        <button type="button" class="nav-btn" (click)="changeWeek(-1)" [disabled]="!schedule()" aria-label="Предыдущая неделя">
+            <i class="pi pi-chevron-left"></i>
+        </button>
+        <button type="button" class="nav-btn" (click)="changeWeek(1)" [disabled]="!schedule()" aria-label="Следующая неделя">
+            <i class="pi pi-chevron-right"></i>
+        </button>
+    </div>
+    <h2 class="week-title">{{ title() }}</h2>
+    @if (!isCurrentWeek()) {
+    <button type="button" class="today-btn" (click)="goToday()">Эта неделя</button>
+    }
+</div>
+
+@if (!schedule()) {
+<p class="state">Загружаем расписание...</p>
+} @else {
+<div class="week-grid" [class.is-loading]="loading()">
+    @for (day of days(); track day.date) {
+    <section class="day" [class.today]="day.isToday">
+        <header class="day-head">
+            <span class="day-name">{{ day.name }}</span>
+            <span class="day-date">{{ day.label }}</span>
+            @if (day.isToday) {
+            <span class="today-mark">сегодня</span>
+            }
+        </header>
+
+        @for (item of day.classes; track item.id) {
+        <div class="class-card" [class]="'type-' + item.type" [class.clickable]="clickable()"
+            [class.past]="item.started" [class.cancelled]="item.cancelled"
+            [attr.role]="clickable() ? 'button' : null" [attr.tabindex]="clickable() ? 0 : null"
+            (click)="open(item)" (keydown.enter)="open(item)">
+            <span class="class-time">{{ item.time }}–{{ item.endTime }}</span>
+            <span class="class-name">{{ classTypeLabel(item.type) }}</span>
+            <span class="class-trainer">{{ item.trainer.fullName }}</span>
+            @if (item.cancelled) {
+            <span class="class-badge">Отменено</span>
+            } @else if (!item.started) {
+            <span class="class-places">Свободно {{ freePlaces(item) }} из {{ item.capacity }}</span>
+            }
+        </div>
+        } @empty {
+        <p class="no-classes">Нет занятий</p>
+        }
+    </section>
+    }
+</div>
+}

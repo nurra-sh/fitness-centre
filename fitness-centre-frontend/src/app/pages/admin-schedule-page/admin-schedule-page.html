@@ -1,0 +1,123 @@
+<div class="admin-schedule">
+    <a class="back-link" routerLink="/admin/dashboard"><i class="pi pi-arrow-left"></i> К пользователям</a>
+
+    <div class="admin-head">
+        <h1 class="admin-title">Расписание занятий</h1>
+        <button pButton type="button" (click)="openForm()">
+            <i class="pi pi-plus" pButtonIcon></i>
+            <span pButtonLabel>Добавить занятие</span>
+        </button>
+    </div>
+
+    @if (error()) {
+    <p-message severity="error" class="load-error">Не удалось загрузить расписание.</p-message>
+    }
+
+    <app-week-schedule [schedule]="schedule()" [loading]="loading()" [clickable]="true"
+        (weekChange)="changeWeek($event)" (classClick)="selected.set($event)" />
+</div>
+
+<!-- Новое занятие -->
+<p-dialog header="Новое занятие" [(visible)]="formOpen" [modal]="true" [draggable]="false"
+    [style]="{ width: '32rem' }" [breakpoints]="{ '575px': '95vw' }">
+    <form class="class-form" [formGroup]="form" (ngSubmit)="save()">
+        <div class="field">
+            <label for="type">Вид занятия *</label>
+            <p-select inputId="type" formControlName="type" [options]="typeOptions" optionLabel="label"
+                optionValue="value" placeholder="Выберите вид" appendTo="body" class="full" />
+            @if (invalid('type')) {
+            <p-message severity="error" variant="simple" size="small">Выберите вид занятия</p-message>
+            }
+        </div>
+
+        <div class="field">
+            <label for="trainerId">Тренер *</label>
+            <p-select inputId="trainerId" formControlName="trainerId" [options]="trainerOptions()" optionLabel="label"
+                optionValue="value" placeholder="Выберите тренера" appendTo="body" class="full" />
+            @if (invalid('trainerId')) {
+            <p-message severity="error" variant="simple" size="small">
+                {{ form.controls.trainerId.errors?.['server'] || 'Выберите тренера' }}
+            </p-message>
+            }
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label for="date">Дата *</label>
+                <p-datepicker inputId="date" formControlName="date" [minDate]="today" dateFormat="dd.mm.yy"
+                    [showIcon]="true" appendTo="body" placeholder="дд.мм.гггг" class="full" />
+                @if (invalid('date')) {
+                <p-message severity="error" variant="simple" size="small">Выберите дату</p-message>
+                }
+            </div>
+
+            <div class="field">
+                <label for="time">Начало *</label>
+                <p-select inputId="time" formControlName="time" [options]="timeOptions" optionLabel="label"
+                    optionValue="value" placeholder="Время" appendTo="body" class="full" />
+                @if (invalid('time')) {
+                <p-message severity="error" variant="simple" size="small">
+                    {{ form.controls.time.errors?.['server'] || 'Выберите время' }}
+                </p-message>
+                }
+            </div>
+        </div>
+
+        <div class="field">
+            <label>Длительность *</label>
+            <p-selectbutton formControlName="durationMinutes" [options]="durationOptions" optionLabel="label"
+                optionValue="value" [allowEmpty]="false" />
+        </div>
+
+        <div class="field">
+            <label for="capacity">Мест *</label>
+            <p-inputnumber inputId="capacity" formControlName="capacity" [min]="1" [max]="50" [showButtons]="true" />
+            @if (invalid('capacity')) {
+            <p-message severity="error" variant="simple" size="small">От 1 до 50 мест</p-message>
+            }
+        </div>
+
+        <div class="actions">
+            <button pButton type="submit" [loading]="saving()">
+                <i class="pi pi-check" pButtonIcon></i>
+                <span pButtonLabel>Добавить</span>
+            </button>
+            <button pButton type="button" severity="secondary" outlined="true" (click)="formOpen.set(false)">Отмена</button>
+        </div>
+    </form>
+</p-dialog>
+
+<!-- Выбранное занятие: подробности и отмена -->
+<p-dialog [header]="selected() ? classTypeLabel(selected()!.type) : ''" [visible]="selected() !== null"
+    (onHide)="selected.set(null)" [modal]="true" [draggable]="false" [dismissableMask]="true"
+    [style]="{ width: '28rem' }" [breakpoints]="{ '575px': '95vw' }">
+    @if (selected(); as item) {
+    <dl class="details">
+        <dt>Когда</dt>
+        <dd>{{ formatLongDate(item.date) }}, {{ item.time }}–{{ item.endTime }}</dd>
+        <dt>Тренер</dt>
+        <dd>{{ item.trainer.fullName }}</dd>
+        <dt>Записались</dt>
+        <dd>{{ item.booked }} из {{ item.capacity }}</dd>
+        <dt>Статус</dt>
+        <dd>
+            @if (item.cancelled) {
+            <p-tag severity="danger" value="Отменено" />
+            } @else if (item.started) {
+            <p-tag severity="secondary" value="Прошло" />
+            } @else {
+            <p-tag severity="success" value="Запланировано" />
+            }
+        </dd>
+    </dl>
+
+    @if (!item.cancelled && !item.started) {
+    <div class="actions">
+        <button pButton type="button" severity="danger" outlined="true" [loading]="cancelling()" (click)="cancelSelected()">
+            <i class="pi pi-times" pButtonIcon></i>
+            <span pButtonLabel>Отменить занятие</span>
+        </button>
+    </div>
+    }
+    }
+</p-dialog>

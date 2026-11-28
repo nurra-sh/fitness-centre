@@ -28,6 +28,10 @@ export default class MembershipPlan extends BaseModel {
   @column()
   declare isHighlighted: boolean
 
+    /** Можно ли с этим тарифом записываться на групповые занятия */
+  @column()
+  declare includesGroupClasses: boolean
+
   @column()
   declare isActive: boolean
 

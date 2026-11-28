@@ -1,0 +1,55 @@
+:host {
+    display: block;
+    color: #1f2933;
+}
+
+.container {
+    width: min(1315px, calc(100% - 2rem));
+    margin: 0 auto;
+}
+
+/* ---------- Заголовок страницы (как в абонементах) ---------- */
+.page-header {
+    padding: 4rem 0 3.5rem;
+    background: #f4f7f5;
+    text-align: center;
+}
+
+.page-tag {
+    display: inline-block;
+    margin-bottom: 1rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    background: var(--p-primary-color, #10b981);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.page-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1.15;
+    font-weight: 800;
+}
+
+.page-subtitle {
+    max-width: 620px;
+    margin: 0.75rem auto 0;
+    line-height: 1.6;
+    color: #5f6b76;
+}
+
+.schedule-body {
+    padding: 2.5rem 0 3rem;
+}
+
+.error {
+    margin-bottom: 1rem;
+    color: #dc2626;
+}
+
+.note {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: #5f6b76;
+}

@@ -1,5 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
+import { ScheduleApi } from '../../modules/schedule/services/schedule-api';
+
 
 @Component({
   selector: 'app-about-page',
@@ -19,12 +23,12 @@ export class AboutPage {
     },
     {
       title: 'Групповые занятия',
-      text: 'Входят в абонементы на 3, 6 и 12 месяцев.',
+       text: 'Йога, функциональный тренинг, пилатес, стретчинг и зумба. Входят в абонементы на 3, 6 и 12 месяцев.',
       icon: 'M9 10a3 3 0 100-6 3 3 0 000 6zM3 19c.7-3 3-5 6-5s5.3 2 6 5M16 4.3a3 3 0 010 5.4M18 14.5c1.5.8 2.6 2.4 3 4.5',
     },
     {
-      title: 'Персональные тренировки',
-      text: '1 тренировка в абонементе на 6 месяцев, 3 — на 12 месяцев.',
+      title: 'Гостевые визиты',
+      text: 'Приводите друга: 1 визит в абонементе на 6 месяцев, 3 — на 12 месяцев.',
       icon: 'M10 10a3 3 0 100-6 3 3 0 000 6zM4 19c.7-3 3-5 6-5 1.4 0 2.7.4 3.7 1.2M15 18l2 2 4-4',
     },
     { title: 'Раздевалки и душевые', text: 'Для всех посетителей клуба.', icon: 'M12 3c3 4 5 6.6 5 9.6a5 5 0 01-10 0C7 9.6 9 7 12 3z' },
@@ -37,5 +41,5 @@ export class AboutPage {
   ];
 
   // заглушки: настоящие тренеры появятся вместе с ролью тренера
-  readonly trainers = [1, 2, 3, 4];
+  readonly trainers = toSignal(inject(ScheduleApi).getTrainers().pipe(catchError(() => of([]))), { initialValue: [] });
 }

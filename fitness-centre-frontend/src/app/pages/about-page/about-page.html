@@ -64,7 +64,8 @@
 
         <div class="membership-info">
             <h2 class="section-title">Как устроено членство</h2>
-            <p class="section-text">Пластиковая карта не нужна: номер и QR-код всегда с вами в разделе «Мой абонемент».</p>
+            <p class="section-text">Пластиковая карта не нужна: номер и QR-код всегда с вами в разделе «Мой абонемент».
+            </p>
 
             <ol class="steps">
                 @for (step of steps; track step.title; let i = $index) {
@@ -89,22 +90,20 @@
         <div class="trainers-intro">
             <h2 class="section-title">Тренеры</h2>
             <p class="section-text">
-                Помогут составить программу под вашу цель и поправят технику. Персональные тренировки входят в
-                абонементы на 6 и 12 месяцев.
+                Ведут групповые занятия: йогу, функциональный тренинг, пилатес, стретчинг и зумбу. Занятия входят в
+                абонементы на 3, 6 и 12 месяцев.
             </p>
+            <a class="text-link" routerLink="/schedule">Смотреть расписание</a>
         </div>
 
         <div class="trainers-grid">
-            @for (trainer of trainers; track trainer) {
+            @for (trainer of trainers(); track trainer.id) {
             <div>
                 <div class="trainer-photo" aria-hidden="true">
-                    <svg width="56" height="56" viewBox="0 0 56 56">
-                        <circle cx="28" cy="20" r="9" />
-                        <path d="M11 48c2-9 9-14 17-14s15 5 17 14" />
-                    </svg>
+                    <!-- svg-силуэт без изменений -->
                 </div>
-                <h3 class="item-title trainer-name">[Имя тренера]</h3>
-                <p class="item-text">[Направление и опыт]</p>
+                <h3 class="item-title trainer-name">{{ trainer.fullName }}</h3>
+                <p class="item-text">{{ trainer.bio }}</p>
             </div>
             }
         </div>
