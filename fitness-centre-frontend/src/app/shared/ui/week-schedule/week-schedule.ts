@@ -14,7 +14,8 @@ import { addDays, classTypeLabel, formatWeekRange, freePlaces, weekDays } from '
 export class WeekSchedule {
   readonly schedule = input<ScheduleResponse | null>(null);
   readonly loading = input(false);
-  readonly clickable = input(false); // можно ли нажимать на занятия (в админке — да)
+    readonly clickable = input(false); // можно ли нажимать на занятия
+  readonly bookedIds = input<number[]>([]); // занятия, на которые записан вошедший пользователь
 
   readonly weekChange = output<string>(); // нужна другая неделя: отдаём её понедельник
   readonly classClick = output<GroupClass>();

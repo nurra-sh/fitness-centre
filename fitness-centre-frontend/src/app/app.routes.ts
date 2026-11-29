@@ -45,6 +45,12 @@ export const routes: Routes = [
                     import('./pages/my-membership-page/my-membership-page').then((m) => m.MyMembershipPage),
                 canActivate: [authGuard]
             },
+                        {
+                path: 'trainer',
+                // кабинет тренера: тот же roleGuard, что у админки, только с ролью TRAINER
+                loadComponent: () => import('./pages/trainer-page/trainer-page').then((m) => m.TrainerPage),
+                canActivate: [roleGuard([RolesEnum.TRAINER])]
+            },
             {
                 path: 'change-password',
                 component: ChangePasswordPage,

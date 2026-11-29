@@ -18,6 +18,8 @@ import AdminDashboardsController from '#controllers/admin_dashboards_controller'
 import AdminMembersController from '#controllers/admin_members_controller'
 import ScheduleController from '#controllers/schedule_controller'
 import AdminClassesController from '#controllers/admin_classes_controller'
+import BookingsController from '#controllers/bookings_controller'
+import TrainerClassesController from '#controllers/trainer_classes_controller'
 
 router.get('/', async () => {
   return {
@@ -42,6 +44,14 @@ router.group(() => {
     })
     .prefix('memberships')
     .use(middleware.auth({ guards: ['api'] }))
+      // запись на групповые занятия: только посетители (роль USER), не админ и не тренер
+  router
+    .group(() => {
+      router.get('bookings/me', [BookingsController, 'me'])
+      router.post('classes/:id/book', [BookingsController, 'book']).where('id', router.matchers.number())
+      router.delete('classes/:id/book', [BookingsController, 'cancel']).where('id', router.matchers.number())
+    })
+    .use([middleware.auth({ guards: ['api'] }), middleware.role([RolesEnum.USER])])
   // вызывается самим Stripe, без токена пользователя: подлинность проверяется по подписи
   router.post('webhooks/stripe', [WebhooksController, 'stripe'])
 }).prefix('/api/v1')
@@ -70,7 +80,22 @@ router
        router 
       .post('classes/:id/cancel', [AdminClassesController, 'cancel']) 
       .where('id', router.matchers.number()) 
+          router
+      .get('classes/:id/bookings', [AdminClassesController, 'bookings'])
+      .where('id', router.matchers.number())
   })
 
   .prefix('/api/v1/admin')
   .use([middleware.auth({ guards: ['api'] }), middleware.role([RolesEnum.ADMIN])])
+
+  
+// Кабинет тренера: только его занятия и кто на них записан
+router
+  .group(() => {
+    router.get('classes', [TrainerClassesController, 'index'])
+    router
+      .get('classes/:id/bookings', [TrainerClassesController, 'bookings'])
+      .where('id', router.matchers.number())
+  })
+  .prefix('/api/v1/trainer')
+  .use([middleware.auth({ guards: ['api'] }), middleware.role([RolesEnum.TRAINER])])

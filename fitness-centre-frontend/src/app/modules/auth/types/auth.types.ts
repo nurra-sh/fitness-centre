@@ -50,11 +50,13 @@ export interface ChangePasswordResponse {
 
 export enum RolesEnum {
     ADMIN = 'ADMIN',
-    USER = 'USER'
+    USER = 'USER',
+    TRAINER = 'TRAINER'
 }
 
-// id ролей в БД (таблица roles): 1 = USER, 2 = ADMIN
+// id ролей в БД (таблица roles): 1 = USER, 2 = ADMIN, 3 = TRAINER
 export enum RolesIdEnum {
     ADMIN = 2,
-    USER = 1
+    USER = 1,
+    TRAINER = 3
 }

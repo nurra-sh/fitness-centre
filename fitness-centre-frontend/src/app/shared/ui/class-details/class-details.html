@@ -1,0 +1,37 @@
+@let item = groupClass();
+<dl class="details">
+    <dt>Когда</dt>
+    <dd>{{ formatLongDate(item.date) }}, {{ item.time }}–{{ item.endTime }}</dd>
+    <dt>Тренер</dt>
+    <dd>{{ item.trainer.fullName }}</dd>
+    <dt>Записались</dt>
+    <dd>{{ item.booked }} из {{ item.capacity }}</dd>
+    <dt>Статус</dt>
+    <dd>
+        @if (item.cancelled) {
+        <p-tag severity="danger" value="Отменено" />
+        } @else if (item.started) {
+        <p-tag severity="secondary" value="Прошло" />
+        } @else {
+        <p-tag severity="success" value="Запланировано" />
+        }
+    </dd>
+</dl>
+
+@if (attendees() !== undefined) {
+<h3 class="attendees-title">Список записавшихся</h3>
+@if (attendees(); as list) {
+<ol class="attendees">
+    @for (person of list; track person.id) {
+    <li>
+        <span>{{ person.fullName || 'Без имени' }}</span>
+        <span class="muted">{{ person.phone }}</span>
+    </li>
+    } @empty {
+    <p class="muted">Пока никто не записался</p>
+    }
+</ol>
+} @else {
+<p class="muted">Загружаем...</p>
+}
+}

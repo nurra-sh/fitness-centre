@@ -12,11 +12,12 @@ import { RolesEnum } from '../../modules/auth/types/auth.types';
 })
 export class AppHeader {
   private readonly router = inject(Router)
-    private readonly authService = inject(Auth)
-    readonly isAuthenticated = computed(() => this.authService.isAuthenticated())
-    readonly isAdmin = computed(() => this.authService.hasRoles([RolesEnum.ADMIN]))
-    logout() {
-      this.authService.clearSession()
-      this.router.navigateByUrl('/login')
-    }
- }
+  private readonly authService = inject(Auth)
+  readonly isAuthenticated = computed(() => this.authService.isAuthenticated())
+  readonly isAdmin = computed(() => this.authService.hasRoles([RolesEnum.ADMIN]))
+  readonly isTrainer = computed(() => this.authService.hasRoles([RolesEnum.TRAINER]))
+  logout() {
+    this.authService.clearSession()
+    this.router.navigateByUrl('/login')
+  }
+}

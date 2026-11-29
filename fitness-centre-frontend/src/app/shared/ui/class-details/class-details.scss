@@ -1,0 +1,43 @@
+.details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.6rem 1.25rem;
+    margin-bottom: 1rem;
+
+    dt {
+        color: #5f6b76;
+    }
+
+    dd {
+        font-weight: 600;
+    }
+}
+
+.attendees-title {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.attendees {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-height: 260px; // длинный список прокручивается внутри окна
+    overflow-y: auto;
+    padding-left: 1.25rem;
+
+    li {
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid #dfe6e1;
+    }
+
+    li span {
+        display: inline-block;
+        margin-right: 0.75rem;
+    }
+}
+
+.muted {
+    color: #5f6b76;
+}

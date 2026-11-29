@@ -2,6 +2,8 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { DateTime } from 'luxon'
 import { createClassValidator } from '#validators/schedule'
 import { cancelClass, createClass, serializeClass } from '#services/schedule_service'
+import { listAttendees } from '#services/booking_service'
+import GroupClass from '#models/group_class'
 
 export default class AdminClassesController {
   /** POST /admin/classes — новое занятие в расписании */
@@ -39,5 +41,15 @@ export default class AdminClassesController {
       default:
         return response.ok({ message: 'Занятие отменено' })
     }
+  }
+  
+  /** GET /admin/classes/:id/bookings — кто записан на занятие */
+  async bookings({ params, response }: HttpContext) {
+    const groupClass = await GroupClass.find(Number(params.id))
+    if (!groupClass) {
+      return response.notFound({ message: 'Занятие не найдено' })
+    }
+
+    return response.ok({ attendees: await listAttendees(groupClass.id) })
   }
 }

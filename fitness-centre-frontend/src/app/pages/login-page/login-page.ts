@@ -45,6 +45,8 @@ export class LoginPage {
             target = '/change-password' // временный пароль от админа: сначала смена пароля
           } else if (user?.roleId === RolesIdEnum.ADMIN) {
             target = '/admin/dashboard' // админа сразу в панель
+          } else if (user?.roleId === RolesIdEnum.TRAINER) {
+            target = '/trainer' // тренера сразу к его занятиям
           }
           this.router.navigateByUrl(target)
         }

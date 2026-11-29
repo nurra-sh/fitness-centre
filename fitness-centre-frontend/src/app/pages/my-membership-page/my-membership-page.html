@@ -56,6 +56,31 @@
         </article>
         }
 
+                @if (isUser()) {
+        <div class="list-block">
+            <h3 class="list-title">Мои записи на занятия</h3>
+            @for (item of bookings(); track item.id) {
+            <div class="list-row">
+                <span>
+                    {{ classTypeLabel(item.type) }}
+                    <span class="list-muted">· {{ item.trainer.fullName }}</span>
+                </span>
+                <span class="list-muted">{{ formatLongDate(item.date) }}, {{ item.time }}</span>
+                @if (item.cancelled) {
+                <span class="booking-cancelled">Отменено</span>
+                }
+                <button type="button" class="list-action" [disabled]="cancellingId() === item.id"
+                    (click)="cancelBooking(item)">
+                    {{ item.cancelled ? 'Убрать' : 'Отменить запись' }}
+                </button>
+            </div>
+            } @empty {
+            <p class="list-muted">Вы пока не записаны на групповые занятия.</p>
+            }
+            <a class="list-link" routerLink="/schedule">Смотреть расписание</a>
+        </div>
+        }
+
         @if (info.upcoming.length > 0) {
         <div class="list-block">
             <h3 class="list-title">Оплачено наперёд</h3>

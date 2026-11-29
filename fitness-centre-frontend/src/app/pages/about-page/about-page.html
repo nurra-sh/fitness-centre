@@ -99,8 +99,11 @@
         <div class="trainers-grid">
             @for (trainer of trainers(); track trainer.id) {
             <div>
-                <div class="trainer-photo" aria-hidden="true">
-                    <!-- svg-силуэт без изменений -->
+                 <div class="trainer-photo" aria-hidden="true">
+                    <svg width="56" height="56" viewBox="0 0 56 56">
+                        <circle cx="28" cy="20" r="9" />
+                        <path d="M11 48c2-9 9-14 17-14s15 5 17 14" />
+                    </svg>
                 </div>
                 <h3 class="item-title trainer-name">{{ trainer.fullName }}</h3>
                 <p class="item-text">{{ trainer.bio }}</p>

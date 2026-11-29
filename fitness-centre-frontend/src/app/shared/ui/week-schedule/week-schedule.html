@@ -1,9 +1,11 @@
 <div class="week-nav">
     <div class="week-arrows">
-        <button type="button" class="nav-btn" (click)="changeWeek(-1)" [disabled]="!schedule()" aria-label="Предыдущая неделя">
+        <button type="button" class="nav-btn" (click)="changeWeek(-1)" [disabled]="!schedule()"
+            aria-label="Предыдущая неделя">
             <i class="pi pi-chevron-left"></i>
         </button>
-        <button type="button" class="nav-btn" (click)="changeWeek(1)" [disabled]="!schedule()" aria-label="Следующая неделя">
+        <button type="button" class="nav-btn" (click)="changeWeek(1)" [disabled]="!schedule()"
+            aria-label="Следующая неделя">
             <i class="pi pi-chevron-right"></i>
         </button>
     </div>
@@ -29,9 +31,8 @@
 
         @for (item of day.classes; track item.id) {
         <div class="class-card" [class]="'type-' + item.type" [class.clickable]="clickable()"
-            [class.past]="item.started" [class.cancelled]="item.cancelled"
-            [attr.role]="clickable() ? 'button' : null" [attr.tabindex]="clickable() ? 0 : null"
-            (click)="open(item)" (keydown.enter)="open(item)">
+            [class.past]="item.started" [class.cancelled]="item.cancelled" [attr.role]="clickable() ? 'button' : null"
+            [attr.tabindex]="clickable() ? 0 : null" (click)="open(item)" (keydown.enter)="open(item)">
             <span class="class-time">{{ item.time }}–{{ item.endTime }}</span>
             <span class="class-name">{{ classTypeLabel(item.type) }}</span>
             <span class="class-trainer">{{ item.trainer.fullName }}</span>
@@ -39,6 +40,9 @@
             <span class="class-badge">Отменено</span>
             } @else if (!item.started) {
             <span class="class-places">Свободно {{ freePlaces(item) }} из {{ item.capacity }}</span>
+            @if (bookedIds().includes(item.id)) {
+            <span class="class-booked">Вы записаны</span>
+            }
             }
         </div>
         } @empty {

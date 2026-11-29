@@ -11,12 +11,12 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { MessageModule } from 'primeng/message';
 import { SelectModule } from 'primeng/select';
 import { SelectButtonModule } from 'primeng/selectbutton';
-import { TagModule } from 'primeng/tag';
 import { BehaviorSubject, catchError, finalize, of, switchMap, tap } from 'rxjs';
 import { AdminClassesApi } from '../../modules/admin/services/admin-classes-api';
 import { ScheduleApi } from '../../modules/schedule/services/schedule-api';
-import { ClassType, GroupClass, ScheduleResponse } from '../../modules/schedule/types/schedule.types';
+import { Attendee, ClassType, GroupClass, ScheduleResponse } from '../../modules/schedule/types/schedule.types';
 import { CLASS_TYPES, classTypeLabel, formatLongDate, toIsoDate } from '../../modules/schedule/utils/schedule.utils';
+import { ClassDetails } from '../../shared/ui/class-details/class-details';
 import { WeekSchedule } from '../../shared/ui/week-schedule/week-schedule';
 
 /** 07:00, 07:30 … 21:30 — время начала занятия */
@@ -30,7 +30,7 @@ const TIME_OPTIONS = Array.from({ length: 30 }, (_, index) => {
   selector: 'app-admin-schedule-page',
   imports: [
     ReactiveFormsModule, RouterLink, ButtonModule, DatePickerModule, DialogModule, InputNumberModule,
-    MessageModule, SelectModule, SelectButtonModule, TagModule, WeekSchedule,
+        MessageModule, SelectModule, SelectButtonModule, WeekSchedule, ClassDetails,
   ],
   templateUrl: './admin-schedule-page.html',
   styleUrl: './admin-schedule-page.scss',
@@ -48,6 +48,7 @@ export class AdminSchedulePage {
   readonly formOpen = signal(false); // окно «Новое занятие»
   readonly saving = signal(false);
   readonly selected = signal<GroupClass | null>(null); // окно выбранного занятия
+    readonly attendees = signal<Attendee[] | null>(null); // кто записан на выбранное занятие (null = грузится)
   readonly cancelling = signal(false);
 
   readonly typeOptions = CLASS_TYPES;
@@ -100,6 +101,19 @@ export class AdminSchedulePage {
 
   changeWeek(week: string) {
     this.week.next(week);
+  }
+
+  
+  /** Клик по занятию: открываем окно и загружаем, кто записан */
+  openClass(item: GroupClass) {
+    this.selected.set(item);
+    this.attendees.set(null);
+    this.classesApi.getAttendees(item.id).subscribe((attendees) => {
+      // пока грузилось, могли открыть другое занятие
+      if (this.selected()?.id === item.id) {
+        this.attendees.set(attendees);
+      }
+    });
   }
 
   /** Перезагрузить ту же неделю (после добавления или отмены) */

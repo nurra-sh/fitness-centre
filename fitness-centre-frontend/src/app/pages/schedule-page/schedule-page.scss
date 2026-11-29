@@ -53,3 +53,24 @@
     font-size: 0.9rem;
     color: #5f6b76;
 }
+
+
+/* ---------- Окно занятия ---------- */
+.booking {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid #dfe6e1;
+}
+
+.booking-note {
+    line-height: 1.5;
+    color: #5f6b76;
+
+    &--ok {
+        color: #047857;
+        font-weight: 600;
+    }
+}

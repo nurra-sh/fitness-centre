@@ -13,7 +13,63 @@
     <p class="error">Не удалось загрузить расписание. Попробуйте обновить страницу.</p>
     }
 
-    <app-week-schedule [schedule]="schedule()" [loading]="loading()" (weekChange)="changeWeek($event)" />
+    <app-week-schedule [schedule]="schedule()" [loading]="loading()" [clickable]="true" [bookedIds]="bookedIds()"
+        (weekChange)="changeWeek($event)" (classClick)="selected.set($event)" />
 
-    <p class="note">Время указано по Алматы.</p>
+    <p class="note">Время указано по Алматы. Нажмите на занятие, чтобы записаться.</p>
 </section>
+
+<!-- Окно занятия: подробности и запись -->
+<p-dialog [header]="selected() ? classTypeLabel(selected()!.type) : ''" [visible]="selected() !== null"
+    (onHide)="selected.set(null)" [modal]="true" [draggable]="false" [dismissableMask]="true"
+    [style]="{ width: '28rem' }" [breakpoints]="{ '575px': '95vw' }">
+    @if (selected(); as item) {
+    <app-class-details [groupClass]="item" />
+
+    <div class="booking">
+        @switch (bookingState(item)) {
+        @case ('cancelled') {
+        <p class="booking-note">Занятие отменено.</p>
+        }
+        @case ('started') {
+        <p class="booking-note">Занятие уже прошло.</p>
+        }
+        @case ('loading') {
+        <p class="booking-note">Загружаем...</p>
+        }
+        @case ('guest') {
+        <a routerLink="/login">
+            <button pButton type="button">Войдите, чтобы записаться</button>
+        </a>
+        }
+        @case ('staff') {
+        <p class="booking-note">Записываются только посетители клуба.</p>
+        }
+        @case ('booked') {
+        <p class="booking-note booking-note--ok">Вы записаны на это занятие.</p>
+        <button pButton type="button" severity="danger" outlined="true" [loading]="busy()" (click)="cancelBooking(item)">
+            <i class="pi pi-times" pButtonIcon></i>
+            <span pButtonLabel>Отменить запись</span>
+        </button>
+        }
+        @case ('no_access') {
+        <p class="booking-note">
+            Чтобы записаться, нужен абонемент на 3, 6 или 12 месяцев, который действует в день занятия.
+        </p>
+        <a routerLink="/plans">
+            <button pButton type="button" severity="secondary" outlined="true">Выбрать абонемент</button>
+        </a>
+        }
+        @case ('full') {
+        <p class="booking-note">Свободных мест нет.</p>
+        }
+        @default {
+        <button pButton type="button" [loading]="busy()" (click)="book(item)">
+            <i class="pi pi-check" pButtonIcon></i>
+            <span pButtonLabel>Записаться</span>
+        </button>
+        }
+        }
+    </div>
+    }
+</p-dialog>

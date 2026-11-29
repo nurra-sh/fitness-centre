@@ -14,6 +14,9 @@
             @if (isAdmin()) {
             <a class="nav-link" routerLink="/admin/dashboard" routerLinkActive="active">Админ-панель</a>
             }
+            @if (isTrainer()) {
+            <a class="nav-link" routerLink="/trainer" routerLinkActive="active">Мои занятия</a>
+            }
         </nav>
 
         <div class="actions">

@@ -1,0 +1,19 @@
+<div class="trainer-page">
+    <h1 class="trainer-title">Мои занятия</h1>
+    <p class="trainer-subtitle">Здесь только занятия, которые ведёте вы. Нажмите на занятие, чтобы увидеть, кто записался.</p>
+
+    @if (error()) {
+    <p class="error">Не удалось загрузить занятия. Попробуйте обновить страницу.</p>
+    }
+
+    <app-week-schedule [schedule]="schedule()" [loading]="loading()" [clickable]="true"
+        (weekChange)="changeWeek($event)" (classClick)="openClass($event)" />
+</div>
+
+<p-dialog [header]="selected() ? classTypeLabel(selected()!.type) : ''" [visible]="selected() !== null"
+    (onHide)="selected.set(null)" [modal]="true" [draggable]="false" [dismissableMask]="true"
+    [style]="{ width: '28rem' }" [breakpoints]="{ '575px': '95vw' }">
+    @if (selected(); as item) {
+    <app-class-details [groupClass]="item" [attendees]="attendees()" />
+    }
+</p-dialog>

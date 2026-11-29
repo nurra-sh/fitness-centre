@@ -14,7 +14,7 @@
     }
 
     <app-week-schedule [schedule]="schedule()" [loading]="loading()" [clickable]="true"
-        (weekChange)="changeWeek($event)" (classClick)="selected.set($event)" />
+        (weekChange)="changeWeek($event)" (classClick)="openClass($event)"/>
 </div>
 
 <!-- Новое занятие -->
@@ -92,24 +92,7 @@
     (onHide)="selected.set(null)" [modal]="true" [draggable]="false" [dismissableMask]="true"
     [style]="{ width: '28rem' }" [breakpoints]="{ '575px': '95vw' }">
     @if (selected(); as item) {
-    <dl class="details">
-        <dt>Когда</dt>
-        <dd>{{ formatLongDate(item.date) }}, {{ item.time }}–{{ item.endTime }}</dd>
-        <dt>Тренер</dt>
-        <dd>{{ item.trainer.fullName }}</dd>
-        <dt>Записались</dt>
-        <dd>{{ item.booked }} из {{ item.capacity }}</dd>
-        <dt>Статус</dt>
-        <dd>
-            @if (item.cancelled) {
-            <p-tag severity="danger" value="Отменено" />
-            } @else if (item.started) {
-            <p-tag severity="secondary" value="Прошло" />
-            } @else {
-            <p-tag severity="success" value="Запланировано" />
-            }
-        </dd>
-    </dl>
+       <app-class-details [groupClass]="item" [attendees]="attendees()" />
 
     @if (!item.cancelled && !item.started) {
     <div class="actions">

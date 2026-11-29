@@ -39,16 +39,23 @@ export function serializeClass(groupClass: GroupClass) {
 }
 
 /** Все занятия одной недели (понедельник–воскресенье), включая отменённые */
-export async function getWeekSchedule(dateIso?: string) {
+/** Все занятия одной недели (понедельник–воскресенье), включая отменённые; trainerId — только занятия этого тренера */
+export async function getWeekSchedule(dateIso?: string, trainerId?: number) {
   const from = weekStart(dateIso)
   const to = from.plus({ weeks: 1 })
 
-  const classes = await GroupClass.query()
+  const query = GroupClass.query()
     .where('starts_at', '>=', from.toJSDate())
     .where('starts_at', '<', to.toJSDate())
     .preload('trainer')
     .withCount('bookings')
     .orderBy('starts_at')
+
+  if (trainerId) {
+    query.where('trainer_id', trainerId)
+  }
+
+  const classes = await query
 
   return {
     weekStart: from.toISODate()!,
