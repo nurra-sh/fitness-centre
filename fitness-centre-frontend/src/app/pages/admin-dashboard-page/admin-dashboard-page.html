@@ -33,6 +33,15 @@
             </div>
             <div class="stat-icon icon-expiring"><i class="pi pi-clock"></i></div>
         </div>
+        
+        <!-- карточка-кнопка: по клику окно со списком -->
+        <button type="button" class="stat-card stat-card--button" (click)="openTodayVisits()">
+            <div class="stat-info">
+                <span class="stat-label">Сегодня пришли</span>
+                <h2 class="stat-value">{{ stats() ? stats()!.visitsToday : '—' }}</h2>
+            </div>
+            <div class="stat-icon icon-visits"><i class="pi pi-sign-in"></i></div>
+        </button>
     </div>
 
     @if (statsError()) {
@@ -67,8 +76,21 @@
         </a>
     </div>
 
-    @if (cardCheck(); as check) {
+        @if (cardCheck(); as check) {
     <p-message class="card-check" [severity]="check.severity" size="large">{{ check.text }}</p-message>
+
+    @if (check.memberId) {
+    <div class="check-in">
+        @if (check.visitedAt) {
+        <span class="check-in-done"><i class="pi pi-check"></i> Приход отмечен сегодня в {{ check.visitedAt }}</span>
+        } @else {
+        <button pButton type="button" [loading]="checkingIn()" (click)="checkIn(check.memberId)">
+            <i class="pi pi-sign-in" pButtonIcon></i>
+            <span pButtonLabel>Отметить приход</span>
+        </button>
+        }
+    </div>
+    }
     }
 
     @if (error()) {
@@ -137,3 +159,46 @@
     <app-pagination [meta]="pagination" (pageChange)="goToPage($event)" />
     }
 </div>
+
+
+<!-- Сегодня пришли -->
+<p-dialog header="Сегодня пришли" [(visible)]="visitsOpen" [modal]="true" [draggable]="false" [dismissableMask]="true"
+    [style]="{ width: '40rem' }" [breakpoints]="{ '640px': '95vw' }">
+    @if (todayVisits(); as visits) {
+    @if (visits.length === 0) {
+    <p class="muted">Сегодня ещё никто не отмечен.</p>
+    } @else {
+    <div class="table-card">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Время</th>
+                    <th>Пользователь</th>
+                    <th>Карта</th>
+                    <th>Отметил</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (visit of visits; track visit.id) {
+                <tr>
+                    <td>{{ visit.time }}</td>
+                    <td><a class="visit-link" [routerLink]="['/admin/members', visit.userId]">{{ visit.fullName || 'Без имени' }}</a></td>
+                    <td class="mono">{{ visit.cardNumber ? formatCardNumber(visit.cardNumber) : '—' }}</td>
+                    <td>{{ visit.createdBy || '—' }}</td>
+                    <td>
+                        <button pButton type="button" severity="danger" text="true" size="small" (click)="deleteVisit(visit)"
+                            aria-label="Удалить отметку">
+                            <i class="pi pi-trash" pButtonIcon></i>
+                        </button>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+    } @else {
+    <p class="muted">Загружаем...</p>
+    }
+</p-dialog>

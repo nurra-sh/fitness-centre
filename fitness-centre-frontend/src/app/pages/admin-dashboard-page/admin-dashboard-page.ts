@@ -8,11 +8,12 @@ import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { SelectModule } from 'primeng/select';
+import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
-import { BehaviorSubject, catchError, debounceTime, distinctUntilChanged, EMPTY, map, switchMap, tap } from 'rxjs';
+import { BehaviorSubject, catchError, debounceTime, distinctUntilChanged, EMPTY, finalize, map, switchMap, tap } from 'rxjs';
 import { PaginationMeta } from '../../core/types/global.types';
 import { AdminMembersApi } from '../../modules/admin/services/admin-members-api';
-import { DashboardStats, MemberRow, MemberStatusFilter } from '../../modules/admin/types/admin.types';
+import { DashboardStats, MemberRow, MemberStatusFilter, TodayVisit } from '../../modules/admin/types/admin.types';
 import { formatCardNumber, formatDate, pluralDays } from '../../modules/memberships/utils/memberships.utils';
 import { Pagination } from '../../shared/ui/pagination/pagination';
 import { Router, RouterLink } from '@angular/router'
@@ -31,6 +32,8 @@ interface MembersQuery {
 interface CardCheck {
   severity: 'success' | 'warn' | 'error';
   text: string;
+  memberId?: number; // есть, только если допуск разрешён: тогда можно отметить приход
+  visitedAt?: string | null; // уже отмечен сегодня в это время
 }
 
 type TagSeverity = 'success' | 'warn' | 'info' | 'danger' | 'secondary';
@@ -44,7 +47,7 @@ function isCardNumber(search: string): boolean {
   selector: 'app-admin-dashboard-page',
   imports: [
     DatePipe, RouterLink, ReactiveFormsModule, ButtonModule, IconFieldModule, InputIconModule,
-    InputTextModule, MessageModule, SelectModule, TagModule, Pagination, QrScanner
+        InputTextModule, MessageModule, SelectModule, TagModule, Pagination, QrScanner, DialogModule
   ],
   templateUrl: './admin-dashboard-page.html',
   styleUrl: './admin-dashboard-page.scss',
@@ -74,6 +77,11 @@ export class AdminDashboardPage {
   readonly error = signal(false);
   readonly loadedSearch = signal(''); // поиск, для которого пришёл текущий список
   readonly scannerOpen = signal(false); // открыто ли окно сканера QR
+    readonly checkingIn = signal(false); // идёт отметка прихода
+
+  // окно «Сегодня пришли»
+  readonly visitsOpen = signal(false);
+  readonly todayVisits = signal<TodayVisit[] | null>(null); // null = загружается
 
   readonly skeletonRows = Array.from({ length: PER_PAGE }, (_, i) => i);
 
@@ -105,10 +113,13 @@ export class AdminDashboardPage {
     const left = `${daysLeft} ${pluralDays(daysLeft)}`;
 
     switch (status) {
-      case 'active':
+            case 'active': {
+        // допуск разрешён: можно отметить приход (или он уже отмечен сегодня)
+        const visit = { memberId: member.id, visitedAt: member.visitedTodayAt };
         return expiringSoon
-          ? { severity: 'warn', text: `Допуск разрешён, но абонемент скоро закончится: ${name}. Действует до ${formatDate(endDate!)}, осталось ${left}` }
-          : { severity: 'success', text: `Допуск разрешён: ${name}. Абонемент до ${formatDate(endDate!)}, осталось ${left}` };
+          ? { severity: 'warn', text: `Допуск разрешён, но абонемент скоро закончится: ${name}. Действует до ${formatDate(endDate!)}, осталось ${left}`, ...visit }
+          : { severity: 'success', text: `Допуск разрешён: ${name}. Абонемент до ${formatDate(endDate!)}, осталось ${left}`, ...visit };
+      }
       case 'upcoming':
         return { severity: 'warn', text: `Абонемент ещё не начался: ${name}. Начнётся ${formatDate(startDate!)}` };
       case 'expired':
@@ -200,6 +211,40 @@ export class AdminDashboardPage {
 
   /** Клик по строке открывает карточку мембера */
   /** Клик по строке открывает карточку пользователя */
+  /** Отметить приход после проверки карты; после этого список и статистика обновятся */
+  checkIn(memberId: number) {
+    this.checkingIn.set(true);
+    this.api
+      .checkIn(memberId)
+      .pipe(finalize(() => this.checkingIn.set(false)))
+      .subscribe({
+        next: (response) => {
+          this.messageService.add({ key: 'app', severity: 'success', summary: 'Готово', detail: response.message });
+          this.refresh();
+        },
+        error: () => this.refresh(), // «Уже отмечен сегодня…» покажет интерсептор
+      });
+  }
+
+  /** Карточка «Сегодня пришли»: открываем окно и загружаем список */
+  openTodayVisits() {
+    this.visitsOpen.set(true);
+    this.todayVisits.set(null);
+    this.api.getTodayVisits().subscribe((response) => this.todayVisits.set(response.visits));
+  }
+
+  /** Удалить ошибочную отметку (только сегодняшнюю) */
+  deleteVisit(visit: TodayVisit) {
+    if (!confirm(`Удалить отметку прихода: ${visit.fullName || 'без имени'}, ${visit.time}?`)) {
+      return;
+    }
+    this.api.deleteVisit(visit.id).subscribe((response) => {
+      this.messageService.add({ key: 'app', severity: 'success', summary: 'Готово', detail: response.message });
+      this.openTodayVisits();
+      this.refresh();
+    });
+  }
+
   openMember(member: MemberRow) {
     this.router.navigate(['/admin/members', member.id]);
   }

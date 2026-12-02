@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment';
-import { CreateMemberBody, CreateMemberResponse, DashboardStats, IssueMembershipBody, MemberDetails, MembersFilters, MembersResponse, MessageResponse, UpdateMemberBody } from '../types/admin.types';
+import { CreateMemberBody, CreateMemberResponse, DashboardStats, IssueMembershipBody, MemberDetails, MembersFilters, MembersResponse, MessageResponse, TodayVisitsResponse, UpdateMemberBody } from '../types/admin.types';
 
 @Injectable({
   providedIn: 'root',
@@ -49,5 +49,18 @@ export class AdminMembersApi {
 
   setBlocked(id: number, blocked: boolean) {
     return this.http.post<MessageResponse>(`${environment.apiUrl}/admin/members/${id}/${blocked ? 'block' : 'unblock'}`, {})
+  }
+  
+  /** Отметить приход в зал */
+  checkIn(id: number) {
+    return this.http.post<MessageResponse>(`${environment.apiUrl}/admin/members/${id}/visits`, {})
+  }
+
+  getTodayVisits() {
+    return this.http.get<TodayVisitsResponse>(`${environment.apiUrl}/admin/visits/today`)
+  }
+
+  deleteVisit(visitId: number) {
+    return this.http.delete<MessageResponse>(`${environment.apiUrl}/admin/visits/${visitId}`)
   }
 }

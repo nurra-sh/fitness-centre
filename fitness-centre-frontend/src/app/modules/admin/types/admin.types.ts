@@ -22,6 +22,7 @@ export interface MemberRow {
     isActive: boolean // false = заблокирован
     createdAt: string
     membership: MemberMembership
+        visitedTodayAt: string | null // во сколько сегодня отмечен приход (18:05) или null
 }
 
 export interface MembersResponse {
@@ -40,6 +41,21 @@ export interface DashboardStats {
     totalMembers: number
     activeMembers: number
     expiringMembers: number
+    visitsToday: number // сколько человек пришло сегодня
+}
+
+/** Строка окна «Сегодня пришли» */
+export interface TodayVisit {
+    id: number
+    userId: number
+    fullName: string | null
+    cardNumber: string | null
+    time: string // 18:05
+    createdBy: string | null // какой админ отметил
+}
+
+export interface TodayVisitsResponse {
+    visits: TodayVisit[]
 }
 export type OfflinePaymentMethod = 'kaspi' | 'cash'
 

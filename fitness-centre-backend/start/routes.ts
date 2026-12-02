@@ -20,6 +20,7 @@ import ScheduleController from '#controllers/schedule_controller'
 import AdminClassesController from '#controllers/admin_classes_controller'
 import BookingsController from '#controllers/bookings_controller'
 import TrainerClassesController from '#controllers/trainer_classes_controller'
+import AdminVisitsController from '#controllers/admin_visits_controller'
 
 router.get('/', async () => {
   return {
@@ -72,6 +73,7 @@ router
         router.post('reset-password', [AdminMembersController, 'resetPassword'])
         router.post('block', [AdminMembersController, 'block'])
         router.post('unblock', [AdminMembersController, 'unblock'])
+                router.post('visits', [AdminVisitsController, 'store'])
       })
       .prefix('members/:id')
       .where('id', router.matchers.number())
@@ -83,6 +85,10 @@ router
           router
       .get('classes/:id/bookings', [AdminClassesController, 'bookings'])
       .where('id', router.matchers.number())
+      
+    // посещения зала
+    router.get('visits/today', [AdminVisitsController, 'today'])
+    router.delete('visits/:id', [AdminVisitsController, 'destroy']).where('id', router.matchers.number())
   })
 
   .prefix('/api/v1/admin')

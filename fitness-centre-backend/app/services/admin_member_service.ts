@@ -10,6 +10,7 @@ import MembershipPlan from '#models/membership_plan'
 import { PaymentMethod, PaymentStatus } from '#enums/payment_enums'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import Payment from '#models/payment'
+import Visit from '#models/visit'
 
 /** «Заканчивается скоро»: осталось 7 дней или меньше (последний день считается) */
 export const EXPIRING_DAYS = 7
@@ -194,6 +195,15 @@ export async function listMembers(params: {
     byUser.set(membership.userId, [...(byUser.get(membership.userId) ?? []), membership])
   }
 
+  
+  // кто из мемберов страницы уже отмечен сегодня (для проверки карты: «Приход отмечен в 18:05»)
+  const visitsToday = ids.length
+    ? await Visit.query().whereIn('user_id', ids).where('visit_date', today)
+    : []
+  const visitedAt = new Map(
+    visitsToday.map((visit) => [visit.userId, visit.visitedAt.setZone('Asia/Almaty').toFormat('HH:mm')])
+  )
+
   return {
     meta: paginator.getMeta(),
     data: users.map((user) => ({
@@ -206,6 +216,7 @@ export async function listMembers(params: {
       isActive: user.isActive,
       createdAt: user.createdAt.toISO(),
       membership: summarize(byUser.get(user.id) ?? [], today),
+            visitedTodayAt: visitedAt.get(user.id) ?? null,
     })),
   }
 }
@@ -225,11 +236,14 @@ export async function getDashboardStats() {
     [today, today, today, today, expiringLimit(today), RolesEnum.USER]
   )
 
-  const row = result.rows[0]
+    const row = result.rows[0]
+  const [visits] = await Visit.query().where('visit_date', today).count('* as total')
+
   return {
     totalMembers: Number(row.total),
     activeMembers: Number(row.active),
     expiringMembers: Number(row.expiring),
+    visitsToday: Number(visits.$extras.total),
   }
 }
 /**
