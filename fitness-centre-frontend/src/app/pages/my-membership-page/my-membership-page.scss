@@ -241,3 +241,10 @@
     color: var(--p-primary-600, #059669);
     font-weight: 600;
 }
+
+
+/* строка «Последнее посещение» под картой клуба */
+.visits-line {
+    margin: -0.5rem 0 1.5rem;
+    color: var(--muted);
+}

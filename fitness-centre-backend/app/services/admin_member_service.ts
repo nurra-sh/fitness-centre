@@ -362,16 +362,18 @@ export async function getMemberDetails(id: number) {
     .preload('plan')
     .preload('payment')
     .orderBy('end_date', 'desc')
-  const payments = await Payment.query()
+    const payments = await Payment.query()
     .where('user_id', id)
     .preload('plan')
     .orderBy('created_at', 'desc')
     .orderBy('id', 'desc')
+  // последние 30 посещений
+  const visits = await Visit.query().where('user_id', id).orderBy('visited_at', 'desc').limit(30)
 
-  // имена админов, которые создали мембера или оформили платежи (одним запросом)
+  // имена админов, которые создали мембера, оформили платежи или отметили приход (одним запросом)
   const adminIds = [
     ...new Set(
-      [member.createdByAdminId, ...payments.map((p) => p.createdByAdminId)].filter(
+      [member.createdByAdminId, ...payments.map((p) => p.createdByAdminId), ...visits.map((v) => v.createdByAdminId)].filter(
         (v): v is number => Boolean(v)
       )
     ),
@@ -422,8 +424,14 @@ export async function getMemberDetails(id: number) {
       amount: p.amount,
       method: p.method,
       status: p.status,
-      createdAt: p.createdAt.toISO(),
+            createdAt: p.createdAt.toISO(),
       createdBy: adminName(p.createdByAdminId),
+    })),
+    visits: visits.map((v) => ({
+      id: v.id,
+      date: v.visitDate.toISODate()!,
+      time: v.visitedAt.setZone('Asia/Almaty').toFormat('HH:mm'),
+      createdBy: adminName(v.createdByAdminId),
     })),
   }
 }

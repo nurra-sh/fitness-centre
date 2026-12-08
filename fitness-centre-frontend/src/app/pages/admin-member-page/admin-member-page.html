@@ -195,5 +195,34 @@
         </div>
         }
     </section>
+    
+    <section class="card">
+        <h2 class="section-title">Посещения</h2>
+        @if (d.visits.length === 0) {
+        <p class="muted">Посещений пока нет</p>
+        } @else {
+        <p class="muted visits-note">Последние {{ d.visits.length }}</p>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Время</th>
+                        <th>Отметил</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (v of d.visits; track v.id) {
+                    <tr>
+                        <td>{{ formatDate(v.date) }}</td>
+                        <td>{{ v.time }}</td>
+                        <td>{{ v.createdBy || '—' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
     }
 </div>

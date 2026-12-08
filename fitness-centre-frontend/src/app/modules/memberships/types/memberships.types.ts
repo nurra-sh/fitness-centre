@@ -28,8 +28,16 @@ export interface MyMembershipResponse {
     upcoming: MembershipItem[]
     history: MembershipItem[]
     totalDaysLeft: number
-    hasPendingPayment: boolean
+        hasPendingPayment: boolean
     payments: PaymentItem[]
+    visits: VisitSummary
+}
+
+/** Посещения зала для «Мой абонемент» */
+export interface VisitSummary {
+    lastDate: string | null // 2026-12-02
+    lastTime: string | null // 18:05
+    last30Days: number // сколько раз приходил за последние 30 дней
 }
 
 export interface PurchaseBody {

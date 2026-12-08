@@ -36,6 +36,18 @@
             }
         </article>
 
+        
+        @if (info.cardNumber) {
+        <p class="visits-line">
+            @if (info.visits.lastDate) {
+            Последнее посещение: {{ formatDate(info.visits.lastDate) }}, {{ info.visits.lastTime }}
+            · за 30 дней: {{ info.visits.last30Days }}
+            } @else {
+            Посещений пока нет: покажите карту на ресепшене, и приход отметят.
+            }
+        </p>
+        }
+
         @if (info.current; as current) {
         <article class="membership">
             <h2 class="membership-name">{{ current.plan?.name }}</h2>

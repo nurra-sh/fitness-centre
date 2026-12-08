@@ -22,7 +22,7 @@ export interface MemberRow {
     isActive: boolean // false = заблокирован
     createdAt: string
     membership: MemberMembership
-        visitedTodayAt: string | null // во сколько сегодня отмечен приход (18:05) или null
+    visitedTodayAt: string | null // во сколько сегодня отмечен приход (18:05) или null
 }
 
 export interface MembersResponse {
@@ -114,6 +114,12 @@ export interface MemberDetails {
         createdAt: string
         createdBy: string | null
     }[]
+    visits: {
+        id: number
+        date: string // 2026-12-02
+        time: string // 18:05
+        createdBy: string | null
+    }[] // последние 30 посещений
 }
 
 export interface UpdateMemberBody {

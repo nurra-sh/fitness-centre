@@ -9,6 +9,7 @@ import { PaymentMethod, PaymentStatus } from '#enums/payment_enums'
 import { purchaseValidator } from '#validators/membership'
 import { describeMembership, payWithKaspi, todayIso } from '#services/membership_service'
 import { getStripe, getStripeCurrency, toStripeAmount } from '#services/stripe_service'
+import { visitSummary } from '#services/visit_service'
 
 /** Имитация оплаты включена всегда, кроме production: там её нужно разрешить в .env */
 function simulatedPaymentsAllowed(): boolean {
@@ -80,6 +81,7 @@ export default class MembershipsController {
         createdAt: payment.createdAt.toISO(),
         paidAt: payment.paidAt?.toISO() ?? null,
       })),
+      visits: await visitSummary(user.id), // последнее посещение и сколько раз за 30 дней
     })
   }
 
