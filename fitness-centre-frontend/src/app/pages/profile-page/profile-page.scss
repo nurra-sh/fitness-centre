@@ -1,0 +1,71 @@
+/* такая же карточка по центру, как на страницах входа и смены пароля */
+.profile-page {
+    min-height: calc(100dvh - var(--app-header-height));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem 1rem;
+}
+
+.profile-card {
+    width: 460px;
+    max-width: 100%;
+}
+
+.profile-title {
+    margin-bottom: 20px;
+}
+
+/* почта, роль, карта: только для просмотра */
+.profile-info {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.5rem 1.25rem;
+    margin: 0 0 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--p-surface-200);
+
+    dt {
+        color: #5f6b76;
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+}
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.profile-form-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    textarea {
+        resize: vertical;
+    }
+}
+
+.hint {
+    color: #5f6b76;
+}
+
+.password-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1.25rem;
+    color: var(--p-primary-color);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}

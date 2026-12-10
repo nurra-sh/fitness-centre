@@ -16,6 +16,7 @@ export interface User {
     email: string
     phone: string | null
     cardNumber: string | null
+    bio: string | null // описание тренера для «О нас» (у остальных null)
     mustChangePassword: boolean // вошёл с временным паролем от админа, нужно сменить
     roleId: RolesIdEnum
     createdAt: string
@@ -44,6 +45,17 @@ export interface ChangePasswordBody {
 }
 
 export interface ChangePasswordResponse {
+    message: string
+    user: User
+}
+
+export interface UpdateProfileBody {
+    fullName: string
+    phone: string
+    bio?: string // отправляет только тренер
+}
+
+export interface UpdateProfileResponse {
     message: string
     user: User
 }

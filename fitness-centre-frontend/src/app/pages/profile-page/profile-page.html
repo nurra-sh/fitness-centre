@@ -1,0 +1,62 @@
+<section class="profile-page">
+    <div class="profile-card">
+        <p-card>
+            <ng-template #title>
+                <h1 class="profile-title">Профиль</h1>
+            </ng-template>
+
+            @if (user(); as u) {
+            <dl class="profile-info">
+                <dt>Почта</dt>
+                <dd>{{ u.email }}</dd>
+                <dt>Роль</dt>
+                <dd>{{ roleLabel() }}</dd>
+                @if (u.cardNumber) {
+                <dt>Карта клуба</dt>
+                <dd>{{ formatCardNumber(u.cardNumber) }}</dd>
+                }
+            </dl>
+            }
+
+            <form class="profile-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+                <div class="profile-form-item">
+                    <label for="fullName">ФИО *</label>
+                    <input pInputText id="fullName" formControlName="fullName" placeholder="Фамилия Имя" />
+                    @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+                    <p-message severity="error" variant="simple" size="small">Введите ФИО (от 2 до 100 символов)</p-message>
+                    }
+                </div>
+
+                <div class="profile-form-item">
+                    <label for="phone">Номер телефона *</label>
+                    <input type="tel" pInputText id="phone" formControlName="phone" placeholder="+7 701 123 45 67" />
+                    @if (form.controls.phone.touched && form.controls.phone.invalid) {
+                    <p-message severity="error" variant="simple" size="small">
+                        {{
+                        form.controls.phone.errors?.['required']
+                        ? 'Номер телефона обязателен'
+                        : 'Введите номер в формате +7 XXX XXX XX XX'
+                        }}
+                    </p-message>
+                    }
+                </div>
+
+                @if (isTrainer()) {
+                <div class="profile-form-item">
+                    <label for="bio">Описание для страницы «О нас»</label>
+                    <textarea pTextarea id="bio" rows="3" maxlength="300" formControlName="bio"
+                        placeholder="Например: йога и стретчинг, 6 лет опыта"></textarea>
+                    <small class="hint">До 300 символов. Видно всем посетителям сайта.</small>
+                </div>
+                }
+
+                <button type="submit" pButton [loading]="loading()" [disabled]="form.pristine">Сохранить</button>
+            </form>
+
+            <a class="password-link" routerLink="/change-password">
+                <i class="pi pi-lock"></i>
+                Сменить пароль
+            </a>
+        </p-card>
+    </div>
+</section>

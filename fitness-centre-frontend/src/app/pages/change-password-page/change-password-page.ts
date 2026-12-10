@@ -45,12 +45,14 @@ export class ChangePasswordPage {
       return;
     }
 
+        const wasForced = this.isForced(); // ответ сервера снимет флаг, поэтому запоминаем заранее
     this.loading.set(true);
     this.authApi
       .changePassword(this.form.getRawValue())
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: () => this.router.navigateByUrl('/my-membership'),
+        // временный пароль от админа: дальше в абонемент; сам пришёл из профиля: обратно в профиль
+        next: () => this.router.navigateByUrl(wasForced ? '/my-membership' : '/profile'),
       });
   }
 }

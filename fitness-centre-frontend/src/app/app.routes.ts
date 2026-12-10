@@ -45,7 +45,7 @@ export const routes: Routes = [
                     import('./pages/my-membership-page/my-membership-page').then((m) => m.MyMembershipPage),
                 canActivate: [authGuard]
             },
-                        {
+            {
                 path: 'trainer',
                 // кабинет тренера: тот же roleGuard, что у админки, только с ролью TRAINER
                 loadComponent: () => import('./pages/trainer-page/trainer-page').then((m) => m.TrainerPage),
@@ -55,6 +55,11 @@ export const routes: Routes = [
                 path: 'change-password',
                 component: ChangePasswordPage,
                 canActivate: [changePasswordGuard]
+            },
+            {
+                path: 'profile',
+                loadComponent: () => import('./pages/profile-page/profile-page').then((m) => m.ProfilePage),
+                canActivate: [authGuard]
             },
             {
                 path: 'login',
@@ -92,7 +97,7 @@ export const routes: Routes = [
                         loadComponent: () =>
                             import('./pages/admin-member-page/admin-member-page').then((m) => m.AdminMemberPage)
                     },
-                     {
+                    {
                         path: 'schedule',
                         loadComponent: () =>
                             import('./pages/admin-schedule-page/admin-schedule-page').then((m) => m.AdminSchedulePage)

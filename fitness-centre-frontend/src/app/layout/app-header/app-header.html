@@ -25,8 +25,13 @@
                     outlined="true">Войти</button></a>
             <a routerLink="/register"><button pButton label="Register">Зарегистрироваться</button></a>
             }
-            @if (isAuthenticated()) {
-            <button (click)="logout()" pButton label="Logout" severity="secondary" outlined="true">Выйти</button>
+                        @if (isAuthenticated()) {
+            <!-- кнопка «Профиль»: по клику снизу всплывает меню «Профиль / Выйти» -->
+            <button pButton type="button" severity="secondary" outlined="true" (click)="menu.toggle($event)">
+                <i class="pi pi-user" pButtonIcon></i>
+                <span pButtonLabel>Профиль</span>
+            </button>
+            <p-menu #menu [model]="menuItems()" [popup]="true" appendTo="body" />
             }
         </div>
     </div>

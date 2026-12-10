@@ -61,3 +61,12 @@ export const changePasswordValidator = vine.compile(
     password: newPasswordRule().confirmed(),
   })
 )
+
+/** Профиль: свои ФИО и телефон; bio (описание для «О нас») сохраняется только у тренера */
+export const updateProfileValidator = vine.compile(
+  vine.object({
+    fullName: vine.string().trim().minLength(2).maxLength(100),
+    phone: vine.string().trim().use(phoneRule()),
+    bio: vine.string().trim().maxLength(300).nullable().optional(),
+  })
+)

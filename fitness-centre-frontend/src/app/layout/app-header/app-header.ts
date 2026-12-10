@@ -1,11 +1,13 @@
 import { Component, computed, inject } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
+import { MenuModule } from 'primeng/menu';
+import { MenuItem } from 'primeng/api';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../modules/auth/services/auth';
 import { RolesEnum } from '../../modules/auth/types/auth.types';
 
 @Component({
-  imports: [ButtonModule, RouterLink, RouterLinkActive],
+  imports: [ButtonModule, MenuModule, RouterLink, RouterLinkActive],
   selector: 'app-header',
   styleUrl: './app-header.scss',
   templateUrl: './app-header.html',
@@ -16,6 +18,17 @@ export class AppHeader {
   readonly isAuthenticated = computed(() => this.authService.isAuthenticated())
   readonly isAdmin = computed(() => this.authService.hasRoles([RolesEnum.ADMIN]))
   readonly isTrainer = computed(() => this.authService.hasRoles([RolesEnum.TRAINER]))
+
+  // меню под кнопкой «Профиль»: сверху ФИО (обновится сразу после правки в профиле)
+  readonly menuItems = computed<MenuItem[]>(() => [
+    {
+      label: this.authService.currentUser()?.fullName ?? '',
+      items: [
+        { label: 'Профиль', icon: 'pi pi-user', routerLink: '/profile' },
+        { label: 'Выйти', icon: 'pi pi-sign-out', command: () => this.logout() },
+      ],
+    },
+  ])
   logout() {
     this.authService.clearSession()
     this.router.navigateByUrl('/login')

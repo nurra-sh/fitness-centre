@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { ChangePasswordBody, ChangePasswordResponse, GetMeResponse, LoginBody, LoginResponse, RegisterBody, RegisterResponse } from '../types/auth.types';
-import { environment } from '../../../../environments/environment';
+import { ChangePasswordBody, ChangePasswordResponse, GetMeResponse, LoginBody, LoginResponse, RegisterBody, RegisterResponse, UpdateProfileBody, UpdateProfileResponse } from '../types/auth.types'; import { environment } from '../../../../environments/environment';
 import { tap } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { Auth } from './auth';
@@ -35,8 +34,8 @@ export class AuthApi {
       })
     )
   }
-  
-me() {
+
+  me() {
     return this.http.get<GetMeResponse>(`${environment.apiUrl}/auth/me`, {
       headers: {
         Authorization: `Bearer ${this.authService.token()}`
@@ -48,7 +47,7 @@ me() {
     )
   }
 
-    changePassword(body: ChangePasswordBody) {
+  changePassword(body: ChangePasswordBody) {
     return this.http.post<ChangePasswordResponse>(`${environment.apiUrl}/auth/change-password`, body).pipe(
       tap((response) => {
         // флаг mustChangePassword снят: обновляем пользователя, чтобы гварды пропустили дальше
@@ -57,7 +56,15 @@ me() {
       })
     )
   }
-
+  updateProfile(body: UpdateProfileBody) {
+    return this.http.put<UpdateProfileResponse>(`${environment.apiUrl}/auth/profile`, body).pipe(
+      tap((response) => {
+        // новое ФИО сразу видно везде, где показывается текущий пользователь (например, меню в шапке)
+        this.authService.setCurrentUser(response.user)
+        this.messageService.add({ key: 'app', severity: 'success', summary: 'Готово', detail: response.message })
+      })
+    )
+  }
   private normalizeLoginBody(body: LoginBody) {
     return {
       email: body.email.trim().toLowerCase(),
@@ -71,7 +78,7 @@ me() {
       password: body.password.trim(),
       password_confirmation: body.password_confirmation.trim(),
       fullName: body.fullName.trim(),
-       phone: body.phone.trim(),
+      phone: body.phone.trim(),
     }
   }
 }

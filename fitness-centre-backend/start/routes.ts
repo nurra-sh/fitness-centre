@@ -33,11 +33,12 @@ router.group(() => {
     router.post('register', [AuthController, 'register'])
     router.get('/me', [AuthController, 'me']).use(middleware.auth({ guards: ['api'] }))
     router.post('change-password', [AuthController, 'changePassword']).use(middleware.auth({ guards: ['api'] }))
+    router.put('profile', [AuthController, 'updateProfile']).use(middleware.auth({ guards: ['api'] }))
 
   }).prefix('auth')
   router.get('plans', [PlansController, 'index'])
-  router.get('schedule', [ScheduleController, 'index']) 
-    router.get('trainers', [ScheduleController, 'trainers']) 
+  router.get('schedule', [ScheduleController, 'index'])
+  router.get('trainers', [ScheduleController, 'trainers'])
   router
     .group(() => {
       router.get('me', [MembershipsController, 'me'])
@@ -45,7 +46,7 @@ router.group(() => {
     })
     .prefix('memberships')
     .use(middleware.auth({ guards: ['api'] }))
-      // запись на групповые занятия: только посетители (роль USER), не админ и не тренер
+  // запись на групповые занятия: только посетители (роль USER), не админ и не тренер
   router
     .group(() => {
       router.get('bookings/me', [BookingsController, 'me'])
@@ -63,7 +64,7 @@ router
     router.get('dashboard-stats', [AdminDashboardsController, 'stats'])
     router.get('members', [AdminMembersController, 'index'])
     router.post('members', [AdminMembersController, 'store'])
-        // карточка мембера и действия; id только числом
+    // карточка мембера и действия; id только числом
     router
       .group(() => {
         router.get('', [AdminMembersController, 'show'])
@@ -73,19 +74,19 @@ router
         router.post('reset-password', [AdminMembersController, 'resetPassword'])
         router.post('block', [AdminMembersController, 'block'])
         router.post('unblock', [AdminMembersController, 'unblock'])
-                router.post('visits', [AdminVisitsController, 'store'])
+        router.post('visits', [AdminVisitsController, 'store'])
       })
       .prefix('members/:id')
       .where('id', router.matchers.number())
 
-       router.post('classes', [AdminClassesController, 'store']) 
-       router 
-      .post('classes/:id/cancel', [AdminClassesController, 'cancel']) 
-      .where('id', router.matchers.number()) 
-          router
+    router.post('classes', [AdminClassesController, 'store'])
+    router
+      .post('classes/:id/cancel', [AdminClassesController, 'cancel'])
+      .where('id', router.matchers.number())
+    router
       .get('classes/:id/bookings', [AdminClassesController, 'bookings'])
       .where('id', router.matchers.number())
-      
+
     // посещения зала
     router.get('visits/today', [AdminVisitsController, 'today'])
     router.delete('visits/:id', [AdminVisitsController, 'destroy']).where('id', router.matchers.number())
@@ -94,7 +95,7 @@ router
   .prefix('/api/v1/admin')
   .use([middleware.auth({ guards: ['api'] }), middleware.role([RolesEnum.ADMIN])])
 
-  
+
 // Кабинет тренера: только его занятия и кто на них записан
 router
   .group(() => {
