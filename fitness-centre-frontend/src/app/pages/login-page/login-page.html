@@ -7,7 +7,7 @@
               </ng-template>
               <form class="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
                   <div class="login-form-item">
-                      <label for="email">Электрнная почта</label>
+                      <label for="email">Электронная почта</label>
                       <input type="email" pInputText id="email" formControlName="email"
                           placeholder="Введите ваш email" />
                       @if(loginForm.controls.email.touched && loginForm.controls.email.invalid) {

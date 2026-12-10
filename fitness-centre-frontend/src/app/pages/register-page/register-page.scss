@@ -3,6 +3,12 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    padding: 2rem 1rem; /* отступы от краёв экрана на телефоне */
+}
+
+/* обёртка карточки: не шире 416px и не шире экрана */
+.login-hero {
+    width: min(416px, 100%);
 }
 
 .login-title {
