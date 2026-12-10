@@ -13,6 +13,8 @@
             <div class="header-tags">
                 @if (!d.member.isActive) {
                 <p-tag value="Заблокирован" severity="danger" />
+                } @else if (d.membership.status === 'active' && d.membership.frozenUntil) {
+                <p-tag [value]="'Заморожен до ' + formatDate(d.membership.frozenUntil)" severity="info" />
                 } @else if (d.membership.status === 'active') {
                 <p-tag [value]="d.membership.expiringSoon ? 'Заканчивается' : 'Действует'"
                     [severity]="d.membership.expiringSoon ? 'warn' : 'success'" />
@@ -140,7 +142,14 @@
                     @for (m of d.memberships; track m.id) {
                     <tr [class.cancelled]="m.status === 'cancelled'">
                         <td>{{ m.planName }}</td>
-                        <td>{{ formatDate(m.startDate) }} - {{ formatDate(m.endDate) }}</td>
+                        <td>
+                            {{ formatDate(m.startDate) }} - {{ formatDate(m.endDate) }}
+                            @if (m.frozenFrom && m.frozenUntil) {
+                            <div class="muted frozen-note">
+                                <i class="pi pi-pause"></i> заморозка {{ formatDate(m.frozenFrom) }} - {{ formatDate(m.frozenUntil) }}
+                            </div>
+                            }
+                        </td>
                         <td>
                             <p-tag [value]="membershipStatus[m.status].label" [severity]="membershipStatus[m.status].severity" />
                             @if (m.status === 'active') {

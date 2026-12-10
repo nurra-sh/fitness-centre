@@ -10,6 +10,7 @@ export interface MemberMembership {
     endDate: string | null // YYYY-MM-DD, последний день включительно (с учётом оплаченных наперёд)
     daysLeft: number
     expiringSoon: boolean
+    frozenUntil: string | null // заморожен сегодня: до какого дня включительно (иначе null)
 }
 
 export interface MemberRow {
@@ -104,6 +105,8 @@ export interface MemberDetails {
         daysLeft: number
         method: string
         cancelledAt: string | null
+        frozenFrom: string | null // заморозка (null = не замораживали)
+        frozenUntil: string | null
     }[]
     payments: {
         id: number

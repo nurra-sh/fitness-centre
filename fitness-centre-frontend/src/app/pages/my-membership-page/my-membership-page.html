@@ -50,7 +50,12 @@
 
         @if (info.current; as current) {
         <article class="membership">
-            <h2 class="membership-name">{{ current.plan?.name }}</h2>
+            <h2 class="membership-name">
+                {{ current.plan?.name }}
+                @if (current.isFrozen) {
+                <span class="frozen-badge"><i class="pi pi-pause"></i> Заморожен</span>
+                }
+            </h2>
             <p class="membership-left">
                 <span class="membership-days">{{ current.daysLeft }}</span>
                 {{ pluralDays(current.daysLeft) }} осталось
@@ -58,8 +63,59 @@
             <p class="membership-dates">
                 Действует с {{ formatDate(current.startDate) }} до {{ formatDate(current.endDate) }}
             </p>
-            <a class="btn btn--outline" routerLink="/plans">Продлить абонемент</a>
+            @if (current.frozenFrom && current.frozenUntil) {
+            <p class="membership-frozen">
+                <i class="pi pi-pause-circle"></i>
+                Заморозка с {{ formatDate(current.frozenFrom) }} по {{ formatDate(current.frozenUntil) }}
+            </p>
+            }
+            <div class="membership-actions">
+                <a class="btn btn--outline" routerLink="/plans">Продлить абонемент</a>
+                @if (current.canFreeze) {
+                <button type="button" class="btn btn--outline" (click)="openFreeze()">
+                    <i class="pi pi-pause"></i>&nbsp;Заморозить
+                </button>
+                }
+            </div>
         </article>
+
+        <!-- окно заморозки: выбираем количество дней, сразу видно новую дату окончания -->
+        <p-dialog header="Заморозка абонемента" [(visible)]="freezeOpen" [modal]="true" [draggable]="false"
+            [dismissableMask]="true" [style]="{ width: '28rem' }" [breakpoints]="{ '575px': '95vw' }">
+            <div class="freeze">
+                <label for="freezeDays">На сколько дней (от {{ minFreezeDays }} до {{ current.maxFreezeDays }})</label>
+                <p-inputnumber inputId="freezeDays" [(ngModel)]="freezeDays" [min]="minFreezeDays"
+                    [max]="current.maxFreezeDays" [showButtons]="true" buttonLayout="horizontal" suffix=" дн."
+                    [inputStyle]="{ width: '6rem', textAlign: 'center' }">
+                    <ng-template #incrementbuttonicon><i class="pi pi-plus"></i></ng-template>
+                    <ng-template #decrementbuttonicon><i class="pi pi-minus"></i></ng-template>
+                </p-inputnumber>
+
+                <p class="freeze-result">
+                    Заморозка начнётся завтра. Абонемент будет действовать
+                    до <strong>{{ formatDate(addDays(current.endDate, freezeDays())) }}</strong>
+                    @if (info.upcoming.length > 0) {
+                    Оплаченные наперёд абонементы сдвинутся на те же дни.
+                    }
+                </p>
+
+                <p class="freeze-warning">
+                    <i class="pi pi-exclamation-triangle"></i>
+                    Отменить заморозку нельзя. В дни заморозки вход в зал закрыт, а записи на групповые занятия
+                    на эти дни отменятся.
+                </p>
+
+                <div class="freeze-actions">
+                    <button pButton type="button" severity="secondary" text="true" (click)="freezeOpen.set(false)">Отмена</button>
+                    <button pButton type="button" [loading]="freezing()"
+                        [disabled]="freezeDays() < minFreezeDays || freezeDays() > current.maxFreezeDays"
+                        (click)="freeze(current)">
+                        <i class="pi pi-pause" pButtonIcon></i>
+                        <span pButtonLabel>Заморозить</span>
+                    </button>
+                </div>
+            </div>
+        </p-dialog>
         } @else {
         <article class="membership membership--empty">
             <h2 class="membership-name">Нет действующего абонемента</h2>

@@ -109,11 +109,15 @@ export class AdminDashboardPage {
     if (!member.isActive) {
       return { severity: 'error', text: `Пользователь заблокирован, вход запрещён: ${name}` };
     }
-    const { status, endDate, startDate, daysLeft, expiringSoon } = member.membership;
+    const { status, endDate, startDate, daysLeft, expiringSoon, frozenUntil } = member.membership;
     const left = `${daysLeft} ${pluralDays(daysLeft)}`;
 
     switch (status) {
             case 'active': {
+        if (frozenUntil) {
+          // абонемент заморожен: в зал нельзя, кнопки «Отметить приход» нет
+          return { severity: 'warn', text: `Абонемент заморожен до ${formatDate(frozenUntil)}, вход запрещён: ${name}` };
+        }
         // допуск разрешён: можно отметить приход (или он уже отмечен сегодня)
         const visit = { memberId: member.id, visitedAt: member.visitedTodayAt };
         return expiringSoon
@@ -255,6 +259,7 @@ export class AdminDashboardPage {
     }
     switch (member.membership.status) {
       case 'active':
+        if (member.membership.frozenUntil) return 'Заморожен';
         return member.membership.expiringSoon ? 'Заканчивается' : 'Действует';
       case 'upcoming':
         return 'Ещё не начался';
@@ -271,6 +276,7 @@ export class AdminDashboardPage {
     }
     switch (member.membership.status) {
       case 'active':
+        if (member.membership.frozenUntil) return 'info';
         return member.membership.expiringSoon ? 'warn' : 'success';
       case 'upcoming':
         return 'info';

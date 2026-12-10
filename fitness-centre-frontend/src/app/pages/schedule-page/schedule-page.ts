@@ -16,7 +16,7 @@ import { ClassDetails } from '../../shared/ui/class-details/class-details';
 import { WeekSchedule } from '../../shared/ui/week-schedule/week-schedule';
 
 /** Что показать в окне занятия вместо кнопки (или какую кнопку) */
-type BookingState = 'cancelled' | 'started' | 'loading' | 'guest' | 'staff' | 'booked' | 'no_access' | 'full' | 'can_book';
+type BookingState = 'cancelled' | 'started' | 'loading' | 'guest' | 'staff' | 'booked' | 'frozen' | 'no_access' | 'full' | 'can_book';
 
 @Component({
   selector: 'app-schedule-page',
@@ -95,6 +95,7 @@ export class SchedulePage {
     const mine = this.mine();
     if (!mine) return 'loading';
     if (this.bookedIds().includes(item.id)) return 'booked';
+    if (mine.frozen.some((period) => period.from <= item.date && item.date <= period.to)) return 'frozen';
     // абонемент с групповыми занятиями должен действовать в день занятия
     if (!mine.groupAccess.some((period) => period.from <= item.date && item.date <= period.to)) return 'no_access';
     if (freePlaces(item) === 0) return 'full';

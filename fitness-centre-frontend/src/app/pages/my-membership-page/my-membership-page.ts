@@ -1,10 +1,20 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { switchMap, takeWhile, timer } from 'rxjs';
+import { finalize, switchMap, takeWhile, timer } from 'rxjs';
+import { FormsModule } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { InputNumberModule } from 'primeng/inputnumber';
 import { MembershipsApi } from '../../modules/memberships/services/memberships-api';
-import { MyMembershipResponse } from '../../modules/memberships/types/memberships.types';
-import { formatCardNumber, formatDate, pluralDays } from '../../modules/memberships/utils/memberships.utils';
+import { MembershipItem, MyMembershipResponse } from '../../modules/memberships/types/memberships.types';
+import {
+  addDays,
+  formatCardNumber,
+  formatDate,
+  MIN_FREEZE_DAYS,
+  pluralDays,
+} from '../../modules/memberships/utils/memberships.utils';
 import { QRCodeComponent } from 'angularx-qrcode';
 import { MessageService } from 'primeng/api';
 import { Auth } from '../../modules/auth/services/auth';
@@ -18,14 +28,13 @@ const MAX_POLLS = 10; // 10 раз по 2 секунды: столько ждё�
 
 @Component({
   selector: 'app-my-membership-page',
-  imports: [RouterLink, QRCodeComponent],
+  imports: [RouterLink, QRCodeComponent, FormsModule, ButtonModule, DialogModule, InputNumberModule],
   templateUrl: './my-membership-page.html',
   styleUrl: './my-membership-page.scss',
 })
 export class MyMembershipPage {
   private readonly membershipsApi = inject(MembershipsApi);
-
-    private readonly bookingsApi = inject(BookingsApi);
+  private readonly bookingsApi = inject(BookingsApi);
   private readonly messageService = inject(MessageService);
   private readonly auth = inject(Auth);
 
@@ -37,7 +46,8 @@ export class MyMembershipPage {
 
   // ?payment=success приходит после оплаты: Kaspi (сразу) и Stripe (подтверждение придёт чуть позже)
   readonly justPaid = inject(ActivatedRoute).snapshot.queryParamMap.get('payment') === 'success';
-    // мои записи на групповые занятия (только у посетителя; админ и тренер не записываются)
+
+  // мои записи на групповые занятия (только у посетителя; админ и тренер не записываются)
   readonly isUser = computed(() => this.auth.hasRoles([RolesEnum.USER]));
   readonly bookings = signal<GroupClass[]>([]);
   readonly cancellingId = signal<number | null>(null);
@@ -47,8 +57,15 @@ export class MyMembershipPage {
   readonly formatDate = formatDate;
   readonly pluralDays = pluralDays;
 
+  // заморозка: окно с выбором количества дней
+  readonly freezeOpen = signal(false);
+  readonly freezing = signal(false);
+  readonly freezeDays = signal(MIN_FREEZE_DAYS);
+  readonly minFreezeDays = MIN_FREEZE_DAYS;
+  readonly addDays = addDays;
+
   constructor() {
-        this.loadBookings();
+    this.loadBookings();
     timer(0, POLL_INTERVAL_MS)
       .pipe(
         switchMap(() => this.membershipsApi.getMine()),
@@ -76,11 +93,32 @@ export class MyMembershipPage {
         },
       });
   }
-  
+
   private loadBookings() {
     if (this.isUser()) {
       this.bookingsApi.getMine().subscribe((mine) => this.bookings.set(mine.bookings));
     }
+  }
+
+  openFreeze() {
+    this.freezeDays.set(MIN_FREEZE_DAYS);
+    this.freezeOpen.set(true);
+  }
+
+  freeze(current: MembershipItem) {
+    this.freezing.set(true);
+    this.membershipsApi
+      .freeze(current.id, this.freezeDays())
+      .pipe(finalize(() => this.freezing.set(false)))
+      .subscribe({
+        next: (response) => {
+          this.messageService.add({ key: 'app', severity: 'success', summary: 'Готово', detail: response.message, life: 6000 });
+          this.freezeOpen.set(false);
+          this.membershipsApi.getMine().subscribe((data) => this.data.set(data)); // новые даты и плашка «Заморожен»
+          this.loadBookings(); // записи на дни заморозки отменились
+        },
+        // текст ошибки покажет интерсептор
+      });
   }
 
   cancelBooking(item: GroupClass) {

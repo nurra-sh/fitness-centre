@@ -248,3 +248,58 @@
     margin: -0.5rem 0 1.5rem;
     color: var(--muted);
 }
+/* ---------- Заморозка ---------- */
+.membership-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.frozen-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: 0.5rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-size: 0.8rem;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.membership-frozen {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #0369a1;
+    font-weight: 600;
+}
+
+.freeze {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.freeze-result {
+    line-height: 1.5;
+}
+
+.freeze-warning {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    background: #fff7ed;
+    color: #9a3412;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.freeze-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}

@@ -52,6 +52,9 @@
             <span pButtonLabel>Отменить запись</span>
         </button>
         }
+        @case ('frozen') {
+        <p class="booking-note">В этот день ваш абонемент заморожен.</p>
+        }
         @case ('no_access') {
         <p class="booking-note">
             Чтобы записаться, нужен абонемент на 3, 6 или 12 месяцев, который действует в день занятия.

@@ -39,6 +39,7 @@ export interface GroupAccessPeriod {
 export interface MyBookingsResponse {
     bookings: GroupClass[] // мои будущие записи
     groupAccess: GroupAccessPeriod[]
+    frozen: GroupAccessPeriod[] // дни заморозки абонемента: записаться нельзя
 }
 
 /** Записавшийся на занятие (видят админ и тренер) */

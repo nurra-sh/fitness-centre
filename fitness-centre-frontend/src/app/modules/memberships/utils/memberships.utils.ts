@@ -23,3 +23,12 @@ export function formatDate(iso: string): string {
     year: 'numeric',
   });
 }
+
+/** Заморозить можно минимум на 7 дней (как на сервере), максимум задаёт тариф */
+export const MIN_FREEZE_DAYS = 7;
+
+/** 2026-12-10 + 7 = 2026-12-17 (считаем в UTC, чтобы часовой пояс не сдвинул дату) */
+export function addDays(iso: string, days: number): string {
+  const [year, month, day] = iso.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}

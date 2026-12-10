@@ -10,6 +10,11 @@ export interface MembershipItem {
     status: MembershipStatus
     daysLeft: number
     daysUntilStart: number
+    frozenFrom: string | null // заморозка: первый день (null = не замораживали)
+    frozenUntil: string | null // последний день заморозки, включительно
+    isFrozen: boolean // заморожен прямо сегодня
+    maxFreezeDays: number // лимит тарифа (0 = заморозка не предусмотрена)
+    canFreeze: boolean // можно ли заморозить сейчас (один раз на абонемент)
 }
 
 export interface PaymentItem {
@@ -49,4 +54,8 @@ export interface PurchaseResponse {
     paymentId: number
     status: PaymentStatus
         url?: string | null // адрес страницы оплаты Stripe (только для оплаты картой)
+}
+
+export interface FreezeResponse {
+    message: string // «Абонемент заморожен до … и теперь действует до …»
 }
