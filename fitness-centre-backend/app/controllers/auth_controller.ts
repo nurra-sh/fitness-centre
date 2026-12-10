@@ -35,6 +35,14 @@ export default class AuthController {
     })
   }
 
+  /** POST /auth/logout: удаляем текущий токен, чтобы им больше нельзя было пользоваться */
+  async logout({ auth, response }: HttpContext) {
+    const user = auth.getUserOrFail()
+    await User.accessTokens.delete(user, user.currentAccessToken.identifier)
+
+    return response.ok({ message: 'Вы вышли из аккаунта' })
+  }
+
   async me({ auth, response }: HttpContext) {
     await auth.check()
 

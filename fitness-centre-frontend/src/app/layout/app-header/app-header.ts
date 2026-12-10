@@ -5,6 +5,8 @@ import { MenuItem } from 'primeng/api';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../modules/auth/services/auth';
 import { RolesEnum } from '../../modules/auth/types/auth.types';
+import { AuthApi } from '../../modules/auth/services/auth-api';
+import { finalize } from 'rxjs';
 
 @Component({
   imports: [ButtonModule, MenuModule, RouterLink, RouterLinkActive],
@@ -15,6 +17,7 @@ import { RolesEnum } from '../../modules/auth/types/auth.types';
 export class AppHeader {
   private readonly router = inject(Router)
   private readonly authService = inject(Auth)
+  private readonly authApi = inject(AuthApi)
   readonly isAuthenticated = computed(() => this.authService.isAuthenticated())
   readonly isAdmin = computed(() => this.authService.hasRoles([RolesEnum.ADMIN]))
   readonly isTrainer = computed(() => this.authService.hasRoles([RolesEnum.TRAINER]))
@@ -32,7 +35,15 @@ export class AppHeader {
     },
   ])
   logout() {
-    this.authService.clearSession()
-    this.router.navigateByUrl('/login')
+    // токен удаляем и на сервере; даже если сервер не ответил, из браузера выходим всё равно
+    this.authApi
+      .logout()
+      .pipe(
+        finalize(() => {
+          this.authService.clearSession()
+          this.router.navigateByUrl('/login')
+        }),
+      )
+      .subscribe({ error: () => undefined })
   }
 }

@@ -65,6 +65,11 @@ export class AuthApi {
       })
     )
   }
+  /** Выход: сервер удаляет токен, после этого им уже нельзя воспользоваться */
+  logout() {
+    return this.http.post<{ message: string }>(`${environment.apiUrl}/auth/logout`, {})
+  }
+
   private normalizeLoginBody(body: LoginBody) {
     return {
       email: body.email.trim().toLowerCase(),

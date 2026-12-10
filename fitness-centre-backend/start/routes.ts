@@ -34,6 +34,7 @@ router.group(() => {
     router.get('/me', [AuthController, 'me']).use(middleware.auth({ guards: ['api'] }))
     router.post('change-password', [AuthController, 'changePassword']).use(middleware.auth({ guards: ['api'] }))
     router.put('profile', [AuthController, 'updateProfile']).use(middleware.auth({ guards: ['api'] }))
+    router.post('logout', [AuthController, 'logout']).use(middleware.auth({ guards: ['api'] }))
 
   }).prefix('auth')
   router.get('plans', [PlansController, 'index'])
