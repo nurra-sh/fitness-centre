@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { MenuModule } from 'primeng/menu';
 import { MenuItem } from 'primeng/api';
@@ -18,6 +18,7 @@ export class AppHeader {
   readonly isAuthenticated = computed(() => this.authService.isAuthenticated())
   readonly isAdmin = computed(() => this.authService.hasRoles([RolesEnum.ADMIN]))
   readonly isTrainer = computed(() => this.authService.hasRoles([RolesEnum.TRAINER]))
+  readonly mobileOpen = signal(false) // список ссылок на телефоне (кнопка ☰)
 
   // меню под кнопкой «Профиль»: сверху ФИО (обновится сразу после правки в профиле)
   readonly menuItems = computed<MenuItem[]>(() => [

@@ -5,7 +5,8 @@
             <span class="brand-text">Iron Pulse Fitness</span>
         </a>
 
-        <nav class="nav">
+        <!-- на телефоне ссылки открываются кнопкой ☰; клик по ссылке закрывает список -->
+        <nav class="nav" [class.open]="mobileOpen()" (click)="mobileOpen.set(false)">
             <a class="nav-link" routerLink="/plans" routerLinkActive="active">Абонементы</a>
             <a class="nav-link" routerLink="/my-membership" routerLinkActive="active">Мой абонемент</a>
             <a class="nav-link" routerLink="/schedule" routerLinkActive="active">Расписание</a>
@@ -33,6 +34,10 @@
             </button>
             <p-menu #menu [model]="menuItems()" [popup]="true" appendTo="body" />
             }
+            <button type="button" class="burger" (click)="mobileOpen.set(!mobileOpen())"
+                [attr.aria-label]="mobileOpen() ? 'Закрыть меню' : 'Открыть меню'">
+                <i class="pi" [class.pi-bars]="!mobileOpen()" [class.pi-times]="mobileOpen()"></i>
+            </button>
         </div>
     </div>
 </header>
