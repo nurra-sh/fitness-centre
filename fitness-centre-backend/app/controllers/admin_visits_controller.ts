@@ -1,4 +1,5 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import { DateTime } from 'luxon'
 import { checkIn, deleteVisit, todayVisits } from '#services/visit_service'
 
 export default class AdminVisitsController {
@@ -14,6 +15,10 @@ export default class AdminVisitsController {
         return response.conflict({ message: 'Пользователь заблокирован' })
       case 'no_membership':
         return response.conflict({ message: 'Нет действующего абонемента на сегодня' })
+      case 'frozen':
+        return response.conflict({
+          message: `Абонемент заморожен до ${DateTime.fromISO(result.until).toFormat('dd.LL.yyyy')}`,
+        })
       case 'already':
         return response.conflict({ message: `Уже отмечен сегодня в ${result.time}` })
       default:

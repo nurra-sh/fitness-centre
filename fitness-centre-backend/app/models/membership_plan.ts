@@ -31,6 +31,10 @@ export default class MembershipPlan extends BaseModel {
     /** Можно ли с этим тарифом записываться на групповые занятия */
   @column()
   declare includesGroupClasses: boolean
+  
+  /** Сколько дней можно заморозить абонемент этого тарифа (0 = нельзя) */
+  @column()
+  declare freezeDays: number
 
   @column()
   declare isActive: boolean

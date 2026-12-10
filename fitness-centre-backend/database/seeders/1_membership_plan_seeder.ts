@@ -12,6 +12,7 @@ export default class extends BaseSeeder {
         perks: ['Безлимитное посещение зала', 'Раздевалка и душевые', 'Вводная экскурсия по залу'],
         isHighlighted: false,
         includesGroupClasses: false,
+        freezeDays: 0,
         sortOrder: 1,
       },
       {
@@ -22,6 +23,7 @@ export default class extends BaseSeeder {
         perks: ['Безлимитное посещение зала', 'Групповые занятия', 'Раздевалка и душевые'],
         isHighlighted: false,
         includesGroupClasses: true,
+        freezeDays: 14,
         sortOrder: 2,
       },
       {
@@ -32,6 +34,7 @@ export default class extends BaseSeeder {
         perks: ['Безлимитное посещение зала', 'Групповые занятия', '1 гостевой визит для друга'],
         isHighlighted: false,
         includesGroupClasses: true,
+        freezeDays: 30,
         sortOrder: 3,
       },
       {
@@ -42,6 +45,7 @@ export default class extends BaseSeeder {
         perks: ['Безлимитное посещение зала', 'Групповые занятия', '3 гостевых визита для друга'],
         isHighlighted: true,
         includesGroupClasses: true,
+        freezeDays: 60,
         sortOrder: 4,
       },
     ])

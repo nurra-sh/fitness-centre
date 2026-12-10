@@ -43,6 +43,7 @@ router.group(() => {
     .group(() => {
       router.get('me', [MembershipsController, 'me'])
       router.post('purchase', [MembershipsController, 'purchase'])
+      router.post(':id/freeze', [MembershipsController, 'freeze']).where('id', router.matchers.number())
     })
     .prefix('memberships')
     .use(middleware.auth({ guards: ['api'] }))

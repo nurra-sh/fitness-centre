@@ -2,7 +2,7 @@ import { DateTime } from 'luxon'
 import Membership from '#models/membership'
 import Visit from '#models/visit'
 import { findMember } from '#services/admin_member_service'
-import { todayIso } from '#services/membership_service'
+import { isFrozenOn, todayIso } from '#services/membership_service'
 
 const TIME_ZONE = 'Asia/Almaty'
 
@@ -14,6 +14,7 @@ export function visitTime(visit: Visit): string {
 export type CheckInResult =
   | { status: 'checked_in' | 'already'; time: string }
   | { status: 'not_found' | 'blocked' | 'no_membership' }
+    | { status: 'frozen'; until: string }
 
 /** Админ отмечает приход: только у незаблокированного пользователя с действующим сегодня абонементом */
 export async function checkIn(memberId: number, adminId: number): Promise<CheckInResult> {
@@ -34,6 +35,9 @@ export async function checkIn(memberId: number, adminId: number): Promise<CheckI
     .first()
   if (!membership) {
     return { status: 'no_membership' }
+  }
+    if (isFrozenOn(membership, today)) {
+    return { status: 'frozen', until: membership.frozenUntil!.toISODate()! }
   }
 
   const existing = await Visit.query().where('user_id', member.id).where('visit_date', today).first()

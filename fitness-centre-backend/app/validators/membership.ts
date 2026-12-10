@@ -7,3 +7,10 @@ export const purchaseValidator = vine.compile(
     paymentMethod: vine.enum(Object.values(PaymentMethod)),
   })
 )
+
+/** Заморозка: точный лимит дней проверяет сервис по тарифу */
+export const freezeValidator = vine.compile(
+  vine.object({
+    days: vine.number().positive().withoutDecimals(),
+  })
+)

@@ -12,7 +12,8 @@ export default class PlansController {
         months: plan.durationMonths,
         price: plan.price,
         highlight: plan.isHighlighted,
-        perks: plan.perks,
+                // лимит заморозки показываем последней строкой в карточке тарифа
+        perks: plan.freezeDays > 0 ? [...plan.perks, `Заморозка до ${plan.freezeDays} дней`] : plan.perks,
       })),
     })
   }

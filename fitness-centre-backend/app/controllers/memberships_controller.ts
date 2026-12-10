@@ -6,8 +6,14 @@ import Membership from '#models/membership'
 import MembershipPlan from '#models/membership_plan'
 import Payment from '#models/payment'
 import { PaymentMethod, PaymentStatus } from '#enums/payment_enums'
-import { purchaseValidator } from '#validators/membership'
-import { describeMembership, payWithKaspi, todayIso } from '#services/membership_service'
+import { freezeValidator, purchaseValidator } from '#validators/membership'
+import {
+  describeMembership,
+  freezeMembership,
+  MIN_FREEZE_DAYS,
+  payWithKaspi,
+  todayIso,
+} from '#services/membership_service'
 import { getStripe, getStripeCurrency, toStripeAmount } from '#services/stripe_service'
 import { visitSummary } from '#services/visit_service'
 
@@ -164,5 +170,34 @@ export default class MembershipsController {
 
       return response.badGateway({ message: 'Не удалось создать платёж, попробуйте позже' })
     }
+  }
+  
+  /**
+   * POST /memberships/:id/freeze { days }
+   * Заморозить свой действующий абонемент с завтрашнего дня.
+   */
+  async freeze({ auth, params, request, response }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const { days } = await request.validateUsing(freezeValidator)
+    const result = await freezeMembership(user.id, Number(params.id), days)
+
+    switch (result.status) {
+      case 'not_found':
+        return response.notFound({ message: 'Абонемент не найден' })
+      case 'already_frozen':
+        return response.conflict({ message: 'Этот абонемент уже замораживали' })
+      case 'not_allowed':
+        return response.conflict({ message: 'Заморозить можно только действующий абонемент на 3, 6 или 12 месяцев' })
+      case 'bad_days':
+        return response.conflict({ message: `Можно заморозить от ${MIN_FREEZE_DAYS} до ${result.maxDays} дней` })
+    }
+
+    const ru = (iso: string) => DateTime.fromISO(iso).toFormat('dd.LL.yyyy')
+    let message = `Абонемент заморожен до ${ru(result.frozenUntil)} и теперь действует до ${ru(result.endDate)}`
+    if (result.cancelledBookings > 0) {
+      message += `. Отменено записей на занятия: ${result.cancelledBookings}`
+    }
+
+    return response.ok({ message })
   }
 }

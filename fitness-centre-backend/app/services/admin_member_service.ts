@@ -4,7 +4,7 @@ import { DateTime } from 'luxon'
 import Membership from '#models/membership'
 import User from '#models/user'
 import { RolesEnum } from '#enums/role_enums'
-import { daysBetween, grantConfirmedPayment, todayIso } from '#services/membership_service'
+import { daysBetween, grantConfirmedPayment, isFrozenOn, todayIso } from '#services/membership_service'
 import { randomInt } from 'node:crypto'
 import MembershipPlan from '#models/membership_plan'
 import { PaymentMethod, PaymentStatus } from '#enums/payment_enums'
@@ -102,6 +102,7 @@ function applySearch(query: ModelQueryBuilderContract<typeof User>, search: stri
 }
 
 /** Итог по абонементам одного мембера: действует ли карта, до какого числа и сколько дней осталось */
+/** Итог по абонементам одного мембера: действует ли карта, до какого числа и сколько дней осталось */
 export function summarize(memberships: Membership[], today: string) {
   if (memberships.length === 0) {
     return {
@@ -111,6 +112,7 @@ export function summarize(memberships: Membership[], today: string) {
       endDate: null,
       daysLeft: 0,
       expiringSoon: false,
+      frozenUntil: null,
     }
   }
 
@@ -133,6 +135,8 @@ export function summarize(memberships: Membership[], today: string) {
       endDate: coverageEnd,
       daysLeft,
       expiringSoon: daysLeft <= EXPIRING_DAYS,
+      // заморожен сегодня: приход отметить нельзя
+      frozenUntil: isFrozenOn(current, today) ? current.frozenUntil!.toISODate() : null,
     }
   }
 
@@ -148,6 +152,7 @@ export function summarize(memberships: Membership[], today: string) {
         .pop()!,
       daysLeft: 0,
       expiringSoon: false,
+      frozenUntil: null,
     }
   }
 
@@ -159,6 +164,7 @@ export function summarize(memberships: Membership[], today: string) {
     endDate: iso(last).end,
     daysLeft: 0,
     expiringSoon: false,
+    frozenUntil: null,
   }
 }
 
@@ -398,7 +404,7 @@ export async function getMemberDetails(id: number) {
       createdBy: adminName(member.createdByAdminId),
     },
     membership: summarize(active, today),
-    memberships: memberships.map((m) => {
+        memberships: memberships.map((m) => {
       const start = m.startDate.toISODate()!
       const end = m.endDate.toISODate()!
       let status: MembershipRowStatus
@@ -416,6 +422,8 @@ export async function getMemberDetails(id: number) {
         daysLeft: status === 'active' ? daysBetween(today, end) + 1 : 0,
         method: m.payment.method,
         cancelledAt: m.cancelledAt?.toISO() ?? null,
+        frozenFrom: m.frozenFrom?.toISODate() ?? null, // заморозка: с какого дня (null = не замораживали)
+        frozenUntil: m.frozenUntil?.toISODate() ?? null, // по какой день включительно
       }
     }),
     payments: payments.map((p) => ({

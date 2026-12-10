@@ -4,7 +4,7 @@ import ClassBooking from '#models/class_booking'
 import GroupClass from '#models/group_class'
 import Membership from '#models/membership'
 import { serializeClass } from '#services/schedule_service'
-import { todayIso } from '#services/membership_service'
+import { isFrozenOn, todayIso } from '#services/membership_service'
 
 const TIME_ZONE = 'Asia/Almaty'
 
@@ -26,6 +26,20 @@ export async function groupAccessPeriods(userId: number) {
   }))
 }
 
+/** Текущие и будущие заморозки: в эти дни записаться нельзя */
+export async function frozenPeriods(userId: number) {
+  const memberships = await Membership.query()
+    .where('user_id', userId)
+    .whereNull('cancelled_at')
+    .where('frozen_until', '>=', todayIso())
+    .orderBy('frozen_from')
+
+  return memberships.map((membership) => ({
+    from: membership.frozenFrom!.toISODate()!,
+    to: membership.frozenUntil!.toISODate()!, // включительно
+  }))
+}
+
 /** Мои будущие записи (и отменённые админом занятия, чтобы человек увидел «Отменено») */
 export async function myBookings(userId: number) {
   const classes = await GroupClass.query()
@@ -38,7 +52,7 @@ export async function myBookings(userId: number) {
   return classes.map(serializeClass)
 }
 
-export type BookResult = 'booked' | 'not_found' | 'cancelled' | 'started' | 'no_membership' | 'already_booked' | 'full'
+export type BookResult = 'booked' | 'not_found' | 'cancelled' | 'started' | 'no_membership' | 'frozen' | 'already_booked' | 'full'
 
 /**
  * Запись на занятие. Всё в транзакции, а строка занятия блокируется (forUpdate):
@@ -68,6 +82,10 @@ export async function bookClass(userId: number, classId: number): Promise<BookRe
       .first()
     if (!membership) {
       return 'no_membership'
+    }
+
+        if (isFrozenOn(membership, classDate)) {
+      return 'frozen'
     }
 
     const bookings = await ClassBooking.query({ client: trx }).where('group_class_id', classId)

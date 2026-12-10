@@ -1,6 +1,7 @@
 import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { DateTime } from 'luxon'
+import ClassBooking from '#models/class_booking'
 import Membership from '#models/membership'
 import MembershipPlan from '#models/membership_plan'
 import Payment from '#models/payment'
@@ -27,6 +28,21 @@ export function daysBetween(fromIso: string, toIso: string): number {
   return Math.round(to.diff(from, 'days').days)
 }
 
+/** Дата + N дней: '2026-12-10' + 5 = '2026-12-15' */
+export function addDays(iso: string, days: number): string {
+  return DateTime.fromISO(iso, { zone: 'utc' }).plus({ days }).toISODate()!
+}
+
+/** Заморозить можно минимум на 7 дней, максимум задаёт тариф (freeze_days) */
+export const MIN_FREEZE_DAYS = 7
+
+/** Заморожен ли абонемент в этот день */
+export function isFrozenOn(membership: Membership, dateIso: string): boolean {
+  const from = membership.frozenFrom?.toISODate()
+  const until = membership.frozenUntil?.toISODate()
+  return Boolean(from && until && from <= dateIso && dateIso <= until)
+}
+
 /**
  * Статус и остаток дней считаются по датам, а не хранятся в БД,
  * поэтому фоновые задачи для «абонемент истёк» не нужны.
@@ -51,6 +67,9 @@ export function describeMembership(membership: Membership, today: string) {
     daysLeft = daysBetween(today, end) + 1 // последний день тоже считается
   }
 
+    const frozenFrom = membership.frozenFrom?.toISODate() ?? null
+  const maxFreezeDays = membership.plan?.freezeDays ?? 0
+
   return {
     id: membership.id,
     plan: membership.plan
@@ -65,6 +84,12 @@ export function describeMembership(membership: Membership, today: string) {
     status,
     daysLeft,
     daysUntilStart,
+    frozenFrom,
+    frozenUntil: membership.frozenUntil?.toISODate() ?? null,
+    isFrozen: isFrozenOn(membership, today), // заморожен прямо сегодня
+    maxFreezeDays,
+    // один раз, только действующий и только если он не заканчивается сегодня (заморозка начнётся завтра)
+    canFreeze: status === 'active' && !frozenFrom && maxFreezeDays >= MIN_FREEZE_DAYS && today < end,
   }
 }
 
@@ -289,5 +314,92 @@ export async function payWithKaspi(userId: number, plan: MembershipPlan): Promis
     await activatePayment(trx, payment, PaymentStatus.CONFIRMED)
 
     return { ok: true, paymentId: payment.id } as const
+  })
+}
+
+
+export type FreezeResult =
+  | { status: 'frozen'; frozenUntil: string; endDate: string; cancelledBookings: number }
+  | { status: 'not_found' | 'already_frozen' | 'not_allowed' }
+  | { status: 'bad_days'; maxDays: number }
+
+/**
+ * Заморозка своего абонемента на days дней, с завтрашнего дня. Один раз на абонемент, отменить нельзя.
+ * Конец абонемента и всех оплаченных наперёд сдвигается на days дней,
+ * записи на групповые занятия в дни заморозки отменяются.
+ */
+export async function freezeMembership(
+  userId: number,
+  membershipId: number,
+  days: number
+): Promise<FreezeResult> {
+  return db.transaction(async (trx) => {
+    // блокируем строку пользователя, как при оплате: двойной клик или покупка
+    // в ту же секунду подождут и увидят уже сдвинутые даты
+    await User.query({ client: trx }).where('id', userId).forUpdate().first()
+
+    const membership = await Membership.query({ client: trx })
+      .where('id', membershipId)
+      .where('user_id', userId)
+      .whereNull('cancelled_at')
+      .preload('plan')
+      .first()
+    if (!membership) {
+      return { status: 'not_found' }
+    }
+
+    const today = todayIso()
+    const info = describeMembership(membership, today)
+    if (info.frozenFrom) {
+      return { status: 'already_frozen' }
+    }
+    if (!info.canFreeze) {
+      return { status: 'not_allowed' }
+    }
+    if (days < MIN_FREEZE_DAYS || days > info.maxFreezeDays) {
+      return { status: 'bad_days', maxDays: info.maxFreezeDays }
+    }
+
+    const frozenFrom = addDays(today, 1)
+    const frozenUntil = addDays(today, days)
+    const shift = (date: DateTime) => DateTime.fromISO(addDays(date.toISODate()!, days), { zone: 'utc' })
+
+    // оплаченные наперёд абонементы начинаются после этого: сдвигаем их на те же дни
+    const queued = await Membership.query({ client: trx })
+      .where('user_id', userId)
+      .whereNull('cancelled_at')
+      .where('start_date', '>', info.endDate)
+    for (const next of queued) {
+      next.useTransaction(trx)
+      next.startDate = shift(next.startDate)
+      next.endDate = shift(next.endDate)
+      await next.save()
+    }
+
+    membership.useTransaction(trx)
+    membership.frozenFrom = DateTime.fromISO(frozenFrom, { zone: 'utc' })
+    membership.frozenUntil = DateTime.fromISO(frozenUntil, { zone: 'utc' })
+    membership.endDate = shift(membership.endDate)
+    await membership.save()
+
+    // записи на групповые занятия в дни заморозки отменяем (границы дней по Алматы)
+    const from = DateTime.fromISO(frozenFrom, { zone: TIME_ZONE }).toJSDate()
+    const to = DateTime.fromISO(addDays(frozenUntil, 1), { zone: TIME_ZONE }).toJSDate()
+    const bookings = await ClassBooking.query({ client: trx })
+      .where('user_id', userId)
+      .whereIn('group_class_id', (classes) =>
+        classes.from('group_classes').select('id').where('starts_at', '>=', from).where('starts_at', '<', to)
+      )
+    for (const booking of bookings) {
+      booking.useTransaction(trx)
+      await booking.delete()
+    }
+
+    return {
+      status: 'frozen',
+      frozenUntil,
+      endDate: membership.endDate.toISODate()!,
+      cancelledBookings: bookings.length,
+    }
   })
 }

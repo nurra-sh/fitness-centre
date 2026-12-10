@@ -1,5 +1,5 @@
 import type { HttpContext } from '@adonisjs/core/http'
-import { bookClass, cancelBooking, groupAccessPeriods, myBookings } from '#services/booking_service'
+import { bookClass, cancelBooking, frozenPeriods, groupAccessPeriods, myBookings } from '#services/booking_service'
 
 export default class BookingsController {
   /** GET /bookings/me — мои будущие записи и периоды, когда можно записываться */
@@ -9,6 +9,7 @@ export default class BookingsController {
     return response.ok({
       bookings: await myBookings(user.id),
       groupAccess: await groupAccessPeriods(user.id),
+      frozen: await frozenPeriods(user.id), // дни заморозки: записаться нельзя
     })
   }
 
@@ -28,6 +29,8 @@ export default class BookingsController {
         return response.forbidden({
           message: 'Нужен абонемент на 3, 6 или 12 месяцев, который действует в день занятия',
         })
+      case 'frozen':
+        return response.conflict({ message: 'В этот день ваш абонемент заморожен' })
       case 'already_booked':
         return response.conflict({ message: 'Вы уже записаны на это занятие' })
       case 'full':
