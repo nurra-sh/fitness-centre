@@ -1,16 +1,10 @@
 import { Routes } from '@angular/router';
-import { LoginPage } from './pages/login-page/login-page';
-import { RegisterPage } from './pages/register-page/register-page';
 import { MainLayout } from './layout/main-layout/main-layout';
-import { HomePage } from './pages/home-page/home-page';
-import { PlansPage } from './pages/plans-page/plans-page';
 import guestGuard from './modules/auth/guards/guest.guard';
 import { roleGuard } from './modules/auth/guards/role.guard';
 import { RolesEnum } from './modules/auth/types/auth.types';
 import { RouterOutletShell } from './layout/router-outlet-shell/router-outlet-shell';
-import { MyMembershipPage } from './pages/my-membership-page/my-membership-page';
 import authGuard from './modules/auth/guards/auth.guard';
-import { ChangePasswordPage } from './pages/change-password-page/change-password-page';
 import changePasswordGuard from './modules/auth/guards/change-password.guard';
 
 export const routes: Routes = [
@@ -20,11 +14,12 @@ export const routes: Routes = [
         children: [
             {
                 path: '',
-                component: HomePage
+                // все страницы грузятся отдельными файлами: стартовый бандл меньше (предел 1 МБ)
+                loadComponent: () => import('./pages/home-page/home-page').then((m) => m.HomePage)
             },
             {
                 path: 'plans',
-                component: PlansPage
+                loadComponent: () => import('./pages/plans-page/plans-page').then((m) => m.PlansPage)
             },
             {
                 path: 'schedule',
@@ -53,7 +48,8 @@ export const routes: Routes = [
             },
             {
                 path: 'change-password',
-                component: ChangePasswordPage,
+                loadComponent: () =>
+                    import('./pages/change-password-page/change-password-page').then((m) => m.ChangePasswordPage),
                 canActivate: [changePasswordGuard]
             },
             {
@@ -63,12 +59,12 @@ export const routes: Routes = [
             },
             {
                 path: 'login',
-                component: LoginPage,
+                loadComponent: () => import('./pages/login-page/login-page').then((m) => m.LoginPage),
                 canActivate: [guestGuard]
             },
             {
                 path: 'register',
-                component: RegisterPage,
+                loadComponent: () => import('./pages/register-page/register-page').then((m) => m.RegisterPage),
                 canActivate: [guestGuard]
             },
             {
