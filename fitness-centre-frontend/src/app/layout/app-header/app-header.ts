@@ -25,7 +25,8 @@ export class AppHeader {
       label: this.authService.currentUser()?.fullName ?? '',
       items: [
         { label: 'Профиль', icon: 'pi pi-user', routerLink: '/profile' },
-        { label: 'Выйти', icon: 'pi pi-sign-out', command: () => this.logout() },
+        { separator: true }, // полоска перед «Выйти»
+        { label: 'Выйти', icon: 'pi pi-sign-out', styleClass: 'menu-logout', command: () => this.logout() },
       ],
     },
   ])

@@ -24,3 +24,11 @@
     font-size: 1.5rem;
     font-weight: 700;
 }
+/* «Выйти» в меню профиля красным. Стиль глобальный: PrimeNG добавляет это меню в конец body, вне шапки */
+.menu-logout {
+    --p-menu-item-color: var(--p-red-600);
+    --p-menu-item-icon-color: var(--p-red-600);
+    --p-menu-item-focus-color: var(--p-red-700);
+    --p-menu-item-icon-focus-color: var(--p-red-700);
+    --p-menu-item-focus-background: var(--p-red-50);
+}
