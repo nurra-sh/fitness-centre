@@ -1,3 +1,5 @@
 
 <p-toast [key]="toastKey" position="top-right" [life]="5000" />
+<!-- одно окно подтверждения на весь сайт (shared/services/confirm.ts) -->
+<p-confirmdialog [style]="{ width: '26rem' }" [breakpoints]="{ '575px': '92vw' }" />
 <router-outlet />

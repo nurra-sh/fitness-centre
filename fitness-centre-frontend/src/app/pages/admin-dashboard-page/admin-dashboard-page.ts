@@ -18,6 +18,7 @@ import { formatCardNumber, formatDate, pluralDays } from '../../modules/membersh
 import { Pagination } from '../../shared/ui/pagination/pagination';
 import { Router, RouterLink } from '@angular/router'
 import { MessageService } from 'primeng/api';
+import { Confirm } from '../../shared/services/confirm';
 import { QrScanner } from '../../shared/ui/qr-scanner/qr-scanner';
 
 const PER_PAGE = 10;
@@ -54,6 +55,7 @@ function isCardNumber(search: string): boolean {
 })
 export class AdminDashboardPage {
   private readonly api = inject(AdminMembersApi);
+  private readonly confirm = inject(Confirm);
   private readonly router = inject(Router);
   private readonly messageService = inject(MessageService);
 
@@ -238,8 +240,8 @@ export class AdminDashboardPage {
   }
 
   /** Удалить ошибочную отметку (только сегодняшнюю) */
-  deleteVisit(visit: TodayVisit) {
-    if (!confirm(`Удалить отметку прихода: ${visit.fullName || 'без имени'}, ${visit.time}?`)) {
+  async deleteVisit(visit: TodayVisit) {
+    if (!(await this.confirm.ask(`Удалить отметку прихода: ${visit.fullName || 'без имени'}, ${visit.time}?`))) {
       return;
     }
     this.api.deleteVisit(visit.id).subscribe((response) => {

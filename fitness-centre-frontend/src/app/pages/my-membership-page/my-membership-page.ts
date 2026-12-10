@@ -22,6 +22,7 @@ import { RolesEnum } from '../../modules/auth/types/auth.types';
 import { BookingsApi } from '../../modules/schedule/services/bookings-api';
 import { GroupClass } from '../../modules/schedule/types/schedule.types';
 import { classTypeLabel, formatLongDate } from '../../modules/schedule/utils/schedule.utils';
+import { Confirm } from '../../shared/services/confirm';
 
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLLS = 10; // 10 раз по 2 секунды: столько ждём подтверждение оплаты от Stripe
@@ -34,6 +35,7 @@ const MAX_POLLS = 10; // 10 раз по 2 секунды: столько ждё�
 })
 export class MyMembershipPage {
   private readonly membershipsApi = inject(MembershipsApi);
+  private readonly confirm = inject(Confirm);
   private readonly bookingsApi = inject(BookingsApi);
   private readonly messageService = inject(MessageService);
   private readonly auth = inject(Auth);
@@ -121,8 +123,8 @@ export class MyMembershipPage {
       });
   }
 
-  cancelBooking(item: GroupClass) {
-    if (!confirm(`Отменить запись на «${classTypeLabel(item.type)}» ${formatLongDate(item.date)} в ${item.time}?`)) {
+  async cancelBooking(item: GroupClass) {
+    if (!(await this.confirm.ask(`Отменить запись на «${classTypeLabel(item.type)}» ${formatLongDate(item.date)} в ${item.time}?`))) {
       return;
     }
     this.cancellingId.set(item.id);

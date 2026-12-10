@@ -14,6 +14,7 @@ import { AdminMembersApi } from '../../modules/admin/services/admin-members-api'
 import { MemberDetails, MembershipRowStatus, OfflinePaymentMethod } from '../../modules/admin/types/admin.types';
 import { formatCardNumber, formatDate, pluralDays } from '../../modules/memberships/utils/memberships.utils';
 import { PlansApi } from '../../modules/plans/services/plans-api';
+import { Confirm } from '../../shared/services/confirm';
 import { formatTenge } from '../../modules/plans/utils/plans.utils';
 
 type TagSeverity = 'success' | 'warn' | 'info' | 'danger' | 'secondary';
@@ -36,6 +37,7 @@ const PAYMENT_STATUS: Record<string, string> = { pending: 'Ожидает', paid
 })
 export class AdminMemberPage {
   private readonly api = inject(AdminMembersApi);
+  private readonly confirm = inject(Confirm);
   private readonly messageService = inject(MessageService);
 
   readonly memberId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
@@ -100,14 +102,14 @@ export class AdminMemberPage {
     );
   }
 
-  cancelMembership(membershipId: number, planName: string) {
-    if (confirm(`Отменить абонемент «${planName}»? Он перестанет действовать, но останется в истории.`)) {
+  async cancelMembership(membershipId: number, planName: string) {
+    if (await this.confirm.ask(`Отменить абонемент «${planName}»? Он перестанет действовать, но останется в истории.`)) {
       this.run(this.api.cancelMembership(this.memberId, membershipId));
     }
   }
 
-  resetPassword() {
-    if (!confirm('Сбросить пароль? Пользователь выйдет со всех устройств и войдёт по новому временному паролю.')) {
+  async resetPassword() {
+    if (!(await this.confirm.ask('Сбросить пароль? Пользователь выйдет со всех устройств и войдёт по новому временному паролю.'))) {
       return;
     }
     this.busy.set(true);
@@ -121,12 +123,12 @@ export class AdminMemberPage {
       });
   }
 
-  toggleBlocked() {
+  async toggleBlocked() {
     const blocked = !this.details()?.member.isActive;
     const question = blocked
       ? 'Разблокировать пользователя? Он снова сможет входить на сайт и в клуб.'
       : 'Заблокировать пользователя? Он сразу выйдет со всех устройств, а при проверке карты будет отказ.';
-    if (confirm(question)) {
+    if (await this.confirm.ask(question)) {
       this.run(this.api.setBlocked(this.memberId, !blocked));
     }
   }

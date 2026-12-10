@@ -18,6 +18,7 @@ import { Attendee, ClassType, GroupClass, ScheduleResponse } from '../../modules
 import { CLASS_TYPES, classTypeLabel, formatLongDate, toIsoDate } from '../../modules/schedule/utils/schedule.utils';
 import { ClassDetails } from '../../shared/ui/class-details/class-details';
 import { WeekSchedule } from '../../shared/ui/week-schedule/week-schedule';
+import { Confirm } from '../../shared/services/confirm';
 
 /** 07:00, 07:30 … 21:30 — время начала занятия */
 const TIME_OPTIONS = Array.from({ length: 30 }, (_, index) => {
@@ -37,6 +38,7 @@ const TIME_OPTIONS = Array.from({ length: 30 }, (_, index) => {
 })
 export class AdminSchedulePage {
   private readonly scheduleApi = inject(ScheduleApi);
+  private readonly confirm = inject(Confirm);
   private readonly classesApi = inject(AdminClassesApi);
   private readonly formBuilder = inject(NonNullableFormBuilder);
   private readonly messageService = inject(MessageService);
@@ -167,12 +169,12 @@ export class AdminSchedulePage {
       });
   }
 
-  cancelSelected() {
+  async cancelSelected() {
     const item = this.selected();
     if (!item || this.cancelling()) {
       return;
     }
-    if (!confirm(`Отменить занятие «${classTypeLabel(item.type)}» ${formatLongDate(item.date)} в ${item.time}?`)) {
+    if (!(await this.confirm.ask(`Отменить занятие «${classTypeLabel(item.type)}» ${formatLongDate(item.date)} в ${item.time}?`))) {
       return;
     }
 
